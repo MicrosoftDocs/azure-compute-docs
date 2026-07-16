@@ -120,11 +120,6 @@ After the SFC scan completes, install Windows Updates and restart the computer.
    powercfg /setacvalueindex SCHEME_CURRENT SUB_VIDEO VIDEOIDLE 0
    ```
 
-1. Verify that the stornvme service Start type is set to 0 (Boot). This ensures NVMe disk access during boot.
-   ```powershell
-   Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme" -Name Start -Value 0 -Type DWord
-   ```
-
 1. Make sure the environmental variables **TEMP** and **TMP** are set to their default values:
 
    ```powershell
@@ -135,6 +130,154 @@ After the SFC scan completes, install Windows Updates and restart the computer.
 
 > [!NOTE]
 > In a scenario where VMs are to be set up with a disaster recovery solution between the on-premises VMware server and Azure, the Hyper-V Integration Component Services can't be used. If that’s the case, please contact the VMware support to migrate the VM to Azure and make it co-reside in VMware server.
+
+## Determine and prepare the disk controller type
+
+Azure Virtual Machine sizes use different disk controller types to connect the OS disk and data disks to the VM. The two controller types are:
+
+| Controller Type | Description |
+|----------------|-------------|
+| **SCSI** | Traditional controller. Managed by `storvsc.sys`. All Azure Marketplace images support SCSI. |
+| **NVMe** | High-performance controller. Managed by `stornvme.sys`. Offers lower latency and higher IOPS. |
+
+> [!IMPORTANT]
+> If your VHD was built on a SCSI-based system (most on-premises Hyper-V and VMware VMs use SCSI) and you deploy it to an NVMe-default Azure VM size, the VM will **fail to boot** with `INACCESSIBLE_BOOT_DEVICE` (Stop Code 0x7B) unless the NVMe driver is prepared.
+
+### Step 1: Identify the disk controller type of your source VM
+
+Before uploading, determine whether your source on-premises VM uses SCSI or NVMe. Most on-premises VMs use SCSI, but some modern hardware (especially NVMe SSDs with direct passthrough) may use NVMe natively.
+
+**On the source Windows VM, run:**
+
+```powershell
+# Check storage controllers in Device Manager
+Get-PnpDevice -Class SCSIAdapter | Select-Object FriendlyName, Status
+Get-PnpDevice -Class DiskDrive | Select-Object FriendlyName, Status
+
+# Check if NVMe devices are present
+Get-Disk | Select-Object Number, FriendlyName, BusType
+# BusType "NVMe" = NVMe controller
+# BusType "SAS" or "SCSI" = SCSI controller
+```
+
+- **If the source uses SCSI** (most common): you must verify NVMe drivers are ready before deploying to NVMe-capable Azure sizes.
+- **If the source uses NVMe natively**: the NVMe driver is already present, but verify it is registered as a boot-start driver (Step 3).
+
+### Step 2: Determine the target Azure VM disk controller type
+
+The disk controller type of your target Azure VM size determines how the OS accesses disks after deployment. Check the target size's controller type before uploading.
+
+**Use Azure CLI:**
+
+```bash
+# Check DiskControllerTypes capability for a specific VM size
+az vm list-skus --location <region> --size <vmsize> \
+  --query "[].capabilities[?name=='DiskControllerTypes'].value" -o tsv
+
+# Examples:
+# Standard_D4s_v3  → "SCSI"       (SCSI only)
+# Standard_D4s_v5  → "SCSI, NVMe" (dual mode)
+# Standard_D4ds_v6 → "NVMe"       (NVMe only)
+```
+
+> **Note:** Some VM sizes have no `DiskControllerTypes` flag in the ARM API (particularly older series). These sizes use SCSI by default. See Azure VM sizes documentation for your specific size.
+
+### Step 3: Verify and prepare NVMe driver readiness
+
+If your target VM size uses NVMe or dual (SCSI,NVMe), complete these steps on the source VM before capturing the VHD.
+
+**3a. Verify `stornvme.sys` exists:**
+
+```powershell
+# Check if the NVMe driver file exists
+Test-Path "$env:SystemRoot\System32\drivers\stornvme.sys"
+# Expected: True
+
+# Check the driver service status
+Get-Service stornvme -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType
+# If not found, the driver is not installed
+```
+
+**3b. Ensure `stornvme` is a boot-start driver:**
+
+```powershell
+# Check the Start type in the registry (must be 0 = Boot)
+$start = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme" `
+    -Name Start -ErrorAction SilentlyContinue).Start
+if ($start -eq 0) {
+    Write-Host "OK: stornvme is configured as a boot-start driver (Start=0)"
+} elseif ($null -eq $start) {
+    Write-Host "ERROR: stornvme service not found. Install NVMe drivers via Windows Update."
+} else {
+    Write-Host "WARNING: stornvme Start=$start — setting to 0 (Boot)"
+    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme" -Name Start -Value 0 -Type DWord
+}
+```
+
+**3c. If `stornvme.sys` is missing (Windows Server 2012 R2 or earlier):**
+
+> [!WARNING]
+> Windows Server 2012 R2 and earlier do **NOT** include NVMe drivers. These operating systems cannot boot on NVMe-only VM sizes. Deploy these VMs only on SCSI-based sizes or dual-mode sizes with SCSI support.
+
+| OS Version | NVMe Driver (`stornvme.sys`) | Action Required |
+|-----------|------------------------------|-----------------|
+| Windows Server 2025 | ✅ Included | None — ready for NVMe. Install latest cumulative update for optimal NVMe timeout defaults. |
+| Windows Server 2022 | ✅ Included | Install [KB5071547](https://support.microsoft.com/kb/5071547) (December 2024 cumulative update) or later — includes NVMe I/O timeout fix (240s default). Verify with steps 3a/3b. |
+| Windows Server 2019 | ✅ Included | Install [KB5048661](https://support.microsoft.com/kb/5048661) (December 2024 cumulative update) or later — includes NVMe driver improvements. Verify with steps 3a/3b. |
+| Windows Server 2016 | ✅ Available via Windows Update | Install [KB5048671](https://support.microsoft.com/kb/5048671) (December 2024 cumulative update) or later. Then verify with steps 3a/3b. |
+| Windows Server 2012 R2 | ❌ Not available | **Cannot use NVMe.** Deploy to SCSI-only sizes. |
+| Windows 11 (23H2+) | ✅ Included | None — ready for NVMe. Install latest cumulative update for optimal timeout defaults. |
+| Windows 10 (21H2+) | ✅ Included | Install latest cumulative update. Verify with steps 3a/3b. |
+
+### Step 4: Configure NVMe I/O timeout for Azure Boost VMs
+
+Azure v5, v6, and v7 VM sizes use **Azure Boost** with NVMe as the storage data path. The default NVMe I/O timeout on some Windows versions is too short (10–30 seconds), which can cause BSOD or unexpected restarts during transient host storage latency events. Microsoft recommends setting the NVMe I/O timeout to **240 seconds**.
+
+> [!IMPORTANT]
+> This step is **critical** for production workloads on NVMe VM sizes.
+
+**Windows — Set `stornvme` IoTimeoutValue:**
+
+```powershell
+# Check current timeout value (default is often 10 or 30)
+$current = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
+    -Name IoTimeoutValue -ErrorAction SilentlyContinue).IoTimeoutValue
+Write-Host "Current IoTimeoutValue: $current"
+
+# Set to 240 seconds (recommended for Azure Boost NVMe)
+New-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" -Force | Out-Null
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
+    -Name IoTimeoutValue -Value 240 -Type DWord
+
+# Verify
+$new = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
+    -Name IoTimeoutValue).IoTimeoutValue
+Write-Host "New IoTimeoutValue: $new (should be 240)"
+```
+
+> **Note:** If you are running Windows Server 2022 with [KB5071547](https://support.microsoft.com/kb/5071547) or later, the updated `stornvme.sys` driver includes a 240-second default timeout. However, it is still recommended to verify and explicitly set the value, especially for custom images that may not have the latest cumulative update.
+
+> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
+
+### Step 5: Understand Trusted Launch implications
+
+If you plan to enable Trusted Launch on the Azure VM (recommended for security), be aware that Trusted Launch VMs **cannot change their disk controller type after deployment**. This means:
+
+- If you create a Trusted Launch VM with SCSI, you cannot later switch to NVMe without recreating the VM.
+- If you create a Trusted Launch VM with NVMe, you cannot resize to a SCSI-only size.
+- **Plan your target disk controller type BEFORE uploading and deploying.**
+
+For maximum flexibility without Trusted Launch, deploy to a dual-mode (SCSI,NVMe) size first, test NVMe readiness, then switch to NVMe-only sizes if needed.
+
+### Step 6: Validate before production deployment
+
+After uploading the VHD and creating a managed disk, test NVMe readiness before deploying to production:
+
+1. Create a test VM on a dual-mode size (e.g., `Standard_E2bs_v5`) with disk controller type explicitly set to NVMe.
+2. Verify the VM boots successfully and all disks are visible.
+3. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
+4. If the test VM fails to boot, review Step 3 and recapture the VHD.
+5. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
 
 ## Check the Windows services
 
@@ -626,156 +769,6 @@ Resize-VHD -Path C:\test\MyNewVM.vhd -SizeBytes 105906176
 
 In this example, replace the value for **Path** with the path to the virtual hard disk that you want
 to resize. Replace the value for **SizeBytes** with the new size in bytes for the disk.
-
-## Determine and prepare the disk controller type
-
-Azure Virtual Machine sizes use different disk controller types to connect the OS disk and data disks to the VM. The two controller types are:
-
-| Controller Type | Description |
-|----------------|-------------|
-| **SCSI** | Traditional controller. Managed by `storvsc.sys`. All Azure Marketplace images support SCSI. |
-| **NVMe** | High-performance controller. Managed by `stornvme.sys`. Offers lower latency and higher IOPS. |
-
-> [!IMPORTANT]
-> If your VHD was built on a SCSI-based system (most on-premises Hyper-V and VMware VMs use SCSI) and you deploy it to an NVMe-default Azure VM size, the VM will **fail to boot** with `INACCESSIBLE_BOOT_DEVICE` (Stop Code 0x7B) unless the NVMe driver is prepared.
-
-### Step 1: Identify the disk controller type of your source VM
-
-Before uploading, determine whether your source on-premises VM uses SCSI or NVMe. Most on-premises VMs use SCSI, but some modern hardware (especially NVMe SSDs with direct passthrough) may use NVMe natively.
-
-**On the source Windows VM, run:**
-
-```powershell
-# Check storage controllers in Device Manager
-Get-PnpDevice -Class SCSIAdapter | Select-Object FriendlyName, Status
-Get-PnpDevice -Class DiskDrive | Select-Object FriendlyName, Status
-
-# Check if NVMe devices are present
-Get-Disk | Select-Object Number, FriendlyName, BusType
-# BusType "NVMe" = NVMe controller
-# BusType "SAS" or "SCSI" = SCSI controller
-```
-
-- **If the source uses SCSI** (most common): you must verify NVMe drivers are ready before deploying to NVMe-capable Azure sizes.
-- **If the source uses NVMe natively**: the NVMe driver is already present, but verify it is registered as a boot-start driver (Step 3).
-
-### Step 2: Determine the target Azure VM disk controller type
-
-The disk controller type of your target Azure VM size determines how the OS accesses disks after deployment. Check the target size's controller type before uploading.
-
-**Use Azure CLI:**
-
-```bash
-# Check DiskControllerTypes capability for a specific VM size
-az vm list-skus --location <region> --size <vmsize> \
-  --query "[].capabilities[?name=='DiskControllerTypes'].value" -o tsv
-
-# Examples:
-# Standard_D4s_v3  → "SCSI"       (SCSI only)
-# Standard_D4s_v5  → "SCSI, NVMe" (dual mode)
-# Standard_D4ds_v6 → "NVMe"       (NVMe only)
-```
-
-> **Note:** Some VM sizes have no `DiskControllerTypes` flag in the ARM API (particularly older series). These sizes use SCSI by default. See Azure VM sizes documentation for your specific size.
-
-### Step 3: Verify and prepare NVMe driver readiness
-
-If your target VM size uses NVMe or dual (SCSI,NVMe), complete these steps on the source VM before capturing the VHD.
-
-**3a. Verify `stornvme.sys` exists:**
-
-```powershell
-# Check if the NVMe driver file exists
-Test-Path "$env:SystemRoot\System32\drivers\stornvme.sys"
-# Expected: True
-
-# Check the driver service status
-Get-Service stornvme -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType
-# If not found, the driver is not installed
-```
-
-**3b. Ensure `stornvme` is a boot-start driver:**
-
-```powershell
-# Check the Start type in the registry (must be 0 = Boot)
-$start = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme" `
-    -Name Start -ErrorAction SilentlyContinue).Start
-if ($start -eq 0) {
-    Write-Host "OK: stornvme is configured as a boot-start driver (Start=0)"
-} elseif ($null -eq $start) {
-    Write-Host "ERROR: stornvme service not found. Install NVMe drivers via Windows Update."
-} else {
-    Write-Host "WARNING: stornvme Start=$start — setting to 0 (Boot)"
-    Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme" -Name Start -Value 0
-}
-```
-
-**3c. If `stornvme.sys` is missing (Windows Server 2012 R2 or earlier):**
-
-> [!WARNING]
-> Windows Server 2012 R2 and earlier do **NOT** include NVMe drivers. These operating systems cannot boot on NVMe-only VM sizes. Deploy these VMs only on SCSI-based sizes or dual-mode sizes with SCSI support.
-
-| OS Version | NVMe Driver (`stornvme.sys`) | Action Required |
-|-----------|------------------------------|-----------------|
-| Windows Server 2025 | ✅ Included | None — ready for NVMe. Install latest cumulative update for optimal NVMe timeout defaults. |
-| Windows Server 2022 | ✅ Included | Install [KB5071547](https://support.microsoft.com/kb/5071547) (December 2024 cumulative update) or later — includes NVMe I/O timeout fix (240s default). Verify with steps 3a/3b. |
-| Windows Server 2019 | ✅ Included | Install [KB5048661](https://support.microsoft.com/kb/5048661) (December 2024 cumulative update) or later — includes NVMe driver improvements. Verify with steps 3a/3b. |
-| Windows Server 2016 | ✅ Available via Windows Update | Install [KB5048671](https://support.microsoft.com/kb/5048671) (December 2024 cumulative update) or later. Then verify with steps 3a/3b. |
-| Windows Server 2012 R2 | ❌ Not available | **Cannot use NVMe.** Deploy to SCSI-only sizes. |
-| Windows 11 (23H2+) | ✅ Included | None — ready for NVMe. Install latest cumulative update for optimal timeout defaults. |
-| Windows 10 (21H2+) | ✅ Included | Install latest cumulative update. Verify with steps 3a/3b. |
-
-### Step 4: Configure NVMe I/O timeout for Azure Boost VMs
-
-Azure v5, v6, and v7 VM sizes use **Azure Boost** with NVMe as the storage data path. The default NVMe I/O timeout on some Windows versions is too short (10–30 seconds), which can cause BSOD or unexpected restarts during transient host storage latency events. Microsoft recommends setting the NVMe I/O timeout to **240 seconds**.
-
-> [!IMPORTANT]
-> This step is **critical** for production workloads on NVMe VM sizes.
-
-**Windows — Set `stornvme` IoTimeoutValue:**
-
-```powershell
-# Check current timeout value (default is often 10 or 30)
-$current = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
-    -Name IoTimeoutValue -ErrorAction SilentlyContinue).IoTimeoutValue
-Write-Host "Current IoTimeoutValue: $current"
-
-# Set to 240 seconds (recommended for Azure Boost NVMe)
-New-Item -Path "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" -Force | Out-Null
-Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
-    -Name IoTimeoutValue -Value 240 -Type DWord
-
-# Verify
-$new = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\stornvme\Parameters" `
-    -Name IoTimeoutValue).IoTimeoutValue
-Write-Host "New IoTimeoutValue: $new (should be 240)"
-```
-
-> **Note:** This registry value may be reset if you **Stop/Start** or **Redeploy** the VM from the Azure portal. A guest OS restart (reboot) does NOT reset it. For fleet-wide enforcement, use Azure Policy guest configuration, PowerShell DSC, or Group Policy.
-
-> **Note:** If you are running Windows Server 2022 with [KB5071547](https://support.microsoft.com/kb/5071547) or later, the updated `stornvme.sys` driver includes a 240-second default timeout. However, it is still recommended to verify and explicitly set the value, especially for custom images that may not have the latest cumulative update.
-
-> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
-
-### Step 5: Understand Trusted Launch implications
-
-If you plan to enable Trusted Launch on the Azure VM (recommended for security), be aware that Trusted Launch VMs **cannot change their disk controller type after deployment**. This means:
-
-- If you create a Trusted Launch VM with SCSI, you cannot later switch to NVMe without recreating the VM.
-- If you create a Trusted Launch VM with NVMe, you cannot resize to a SCSI-only size.
-- **Plan your target disk controller type BEFORE uploading and deploying.**
-
-For maximum flexibility without Trusted Launch, deploy to a dual-mode (SCSI,NVMe) size first, test NVMe readiness, then switch to NVMe-only sizes if needed.
-
-### Step 6: Validate before production deployment
-
-After uploading the VHD and creating a managed disk, test NVMe readiness before deploying to production:
-
-1. Create a test VM on a dual-mode size (e.g., `Standard_E2bs_v5`) with disk controller type explicitly set to NVMe.
-2. Verify the VM boots successfully and all disks are visible.
-3. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
-4. If the test VM fails to boot, review Step 3 and recapture the VHD.
-5. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
 
 ## Complete the recommended configurations
 
