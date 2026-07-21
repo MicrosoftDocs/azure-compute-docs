@@ -18,7 +18,7 @@ ms.custom: engagement-fy23
 
 Before you upload a Windows virtual machine (VM) from on-premises to Azure, you must prepare the
 virtual hard disk (VHD or VHDX). Azure supports both generation 1 and generation 2 VMs that are in
-VHD file format and that have a fixed-size disk. The maximum size allowed for the OS VHD on a generation 1 VM is 2 TB. You can validate your VHD or VHDX file by refering to [this documentation](/powershell/module/hyper-v/test-vhd?view=windowsserver2022-ps&preserve-view=true). 
+VHD file format and that have a fixed-size disk. The maximum size allowed for the OS VHD on a generation 1 VM is 2 TB. You can validate your VHD or VHDX file by referring to [this documentation](/powershell/module/hyper-v/test-vhd?view=windowsserver2022-ps&preserve-view=true). 
 
 This includes preparing the VHD for the target Azure VM's disk controller type (SCSI or NVMe) — see [Determine and prepare the disk controller type](#determine-and-prepare-the-disk-controller-type). Know the target Azure VM size and its disk controller type before starting preparation. See [Azure VM sizes documentation](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes) for controller type details.
 
