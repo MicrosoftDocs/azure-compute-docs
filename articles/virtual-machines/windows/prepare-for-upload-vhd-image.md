@@ -263,7 +263,7 @@ Write-Host "New IoTimeoutValue: $new (should be 240)"
 
 If you plan to enable Trusted Launch on the Azure VM (recommended for security), be aware that Trusted Launch VMs **can't change their disk controller type after deployment**. This limitation means:
 
-- If you create a Trusted Launch VM with SCSI, you cannot later switch to NVMe without recreating the VM.
+- If you create a Trusted Launch VM with SCSI, you can't later switch to NVMe without recreating the VM.
 - If you create a Trusted Launch VM with NVMe, you can't resize to a SCSI-only size.
 - **Plan your target disk controller type BEFORE uploading and deploying.**
 
