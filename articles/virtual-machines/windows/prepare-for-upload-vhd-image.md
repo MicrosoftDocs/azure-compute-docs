@@ -223,7 +223,7 @@ if ($start -eq 0) {
 |-----------|------------------------------|-----------------|
 | Windows Server 2025 | ✅ Included | None - ready for NVMe. Install latest cumulative update for optimal NVMe timeout defaults. |
 | Windows Server 2022 | ✅ Included | Install [KB5071547](https://support.microsoft.com/kb/5071547) (December 2024 cumulative update) or later - includes NVMe I/O timeout fix (240s default). Verify with steps 3a/3b. |
-| Windows Server 2019 | ✅ Included | Install [KB5048661](https://support.microsoft.com/kb/5048661) (December 2024 cumulative update) or later — includes NVMe driver improvements. Verify with steps 3a/3b. |
+| Windows Server 2019 | ✅ Included | Install [KB5048661](https://support.microsoft.com/kb/5048661) (December 2024 cumulative update) or later - includes NVMe driver improvements. Verify with steps 3a/3b. |
 | Windows Server 2016 | ✅ Available via Windows Update | Install [KB5048671](https://support.microsoft.com/kb/5048671) (December 2024 cumulative update) or later. Then verify with steps 3a/3b. |
 | Windows Server 2012 R2 | ❌ Not available | **Cannot use NVMe.** Deploy to SCSI-only sizes. |
 | Windows 11 (23H2+) | ✅ Included | None — ready for NVMe. Install latest cumulative update for optimal timeout defaults. |
