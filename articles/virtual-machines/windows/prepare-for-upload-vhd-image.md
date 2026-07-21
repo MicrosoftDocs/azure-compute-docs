@@ -273,7 +273,7 @@ For maximum flexibility without Trusted Launch, deploy to a dual-mode (SCSI,NVMe
 
 After uploading the VHD and creating a managed disk, test NVMe readiness before deploying to production:
 
-1. Create a test VM on a dual-mode size (e.g., `Standard_E2bs_v5`) with disk controller type explicitly set to NVMe.
+1. Create a test VM on a dual-mode size (for example, `Standard_E2bs_v5`) with the disk controller type explicitly set to NVMe.
 2. Verify the VM boots successfully and all disks are visible.
 3. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
 4. If the test VM fails to boot, review Step 3 and recapture the VHD.
