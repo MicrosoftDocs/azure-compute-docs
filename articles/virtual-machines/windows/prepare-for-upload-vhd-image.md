@@ -141,7 +141,7 @@ Azure Virtual Machine sizes use different disk controller types to connect the O
 | **NVMe** | High-performance controller. Managed by `stornvme.sys`. Offers lower latency and higher IOPS. |
 
 > [!IMPORTANT]
-> If your VHD was built on a SCSI-based system (most on-premises Hyper-V and VMware VMs use SCSI) and you deploy it to an NVMe-default Azure VM size, the VM will **fail to boot** with `INACCESSIBLE_BOOT_DEVICE` (Stop Code 0x7B) unless the NVMe driver is prepared.
+> If you build your VHD on a SCSI-based system (most on-premises Hyper-V and VMware VMs use SCSI) and deploy it to an NVMe-default Azure VM size, the VM **fails to boot** with `INACCESSIBLE_BOOT_DEVICE` (Stop Code 0x7B) unless you prepare the NVMe driver.
 
 ### Step 1: Identify the disk controller type of your source VM
 
