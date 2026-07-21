@@ -217,7 +217,7 @@ if ($start -eq 0) {
 **3c. If `stornvme.sys` is missing (Windows Server 2012 R2 or earlier):**
 
 > [!WARNING]
-> Windows Server 2012 R2 and earlier do **NOT** include NVMe drivers. These operating systems cannot boot on NVMe-only VM sizes. Deploy these VMs only on SCSI-based sizes or dual-mode sizes with SCSI support.
+> Windows Server 2012 R2 and earlier versions don't include NVMe drivers. These operating systems can't boot on NVMe-only VM sizes. Deploy these VMs only on SCSI-based sizes or dual-mode sizes with SCSI support.
 
 | OS Version | NVMe Driver (`stornvme.sys`) | Action Required |
 |-----------|------------------------------|-----------------|
