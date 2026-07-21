@@ -184,7 +184,7 @@ az vm list-skus --location <region> --size <vmsize> \
 
 ### Step 3: Verify and prepare NVMe driver readiness
 
-If your target VM size uses NVMe or dual (SCSI,NVMe), complete these steps on the source VM before capturing the VHD.
+If your target VM size uses NVMe or dual (SCSI, NVMe), complete these steps on the source VM before capturing the VHD.
 
 **3a. Verify `stornvme.sys` exists:**
 
