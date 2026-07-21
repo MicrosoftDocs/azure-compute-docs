@@ -145,7 +145,7 @@ Azure Virtual Machine sizes use different disk controller types to connect the O
 
 ### Step 1: Identify the disk controller type of your source VM
 
-Before uploading, determine whether your source on-premises VM uses SCSI or NVMe. Most on-premises VMs use SCSI, but some modern hardware (especially NVMe SSDs with direct passthrough) may use NVMe natively.
+Before uploading, determine whether your source on-premises VM uses SCSI or NVMe. Most on-premises VMs use SCSI, but some modern hardware (especially NVMe SSDs with direct passthrough) uses NVMe natively.
 
 **On the source Windows VM, run:**
 
