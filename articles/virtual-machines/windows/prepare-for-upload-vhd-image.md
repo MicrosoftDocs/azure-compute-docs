@@ -277,7 +277,7 @@ After uploading the VHD and creating a managed disk, test NVMe readiness before 
 2. Verify the VM boots successfully and all disks are visible.
 3. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
 1. If the test VM fails to boot, review Step 3 and recapture the VHD.
-5. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
+1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
 
 ## Check the Windows services
 
