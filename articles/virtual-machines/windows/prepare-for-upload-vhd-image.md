@@ -274,7 +274,7 @@ For maximum flexibility without Trusted Launch, deploy to a dual-mode (SCSI,NVMe
 After uploading the VHD and creating a managed disk, test NVMe readiness before deploying to production:
 
 1. Create a test VM on a dual-mode size (for example, `Standard_E2bs_v5`) with the disk controller type explicitly set to NVMe.
-2. Verify the VM boots successfully and all disks are visible.
+1. Verify the VM boots successfully and all disks are visible.
 1. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
 1. If the test VM fails to boot, review Step 3 and recapture the VHD.
 1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
