@@ -180,7 +180,7 @@ az vm list-skus --location <region> --size <vmsize> \
 # Standard_D4ds_v6 → "NVMe"       (NVMe only)
 ```
 
-> **Note:** Some VM sizes have no `DiskControllerTypes` flag in the ARM API (particularly older series). These sizes use SCSI by default. See Azure VM sizes documentation for your specific size.
+> **Note:** Some VM sizes don't have a `DiskControllerTypes` flag in the ARM API, particularly older series. These sizes use SCSI by default. See Azure VM sizes documentation for your specific size.
 
 ### Step 3: Verify and prepare NVMe driver readiness
 
