@@ -231,7 +231,7 @@ if ($start -eq 0) {
 
 ### Step 4: Configure NVMe I/O timeout for Azure Boost VMs
 
-Azure v5, v6, and v7 VM sizes use **Azure Boost** with NVMe as the storage data path. The default NVMe I/O timeout on some Windows versions is too short (10–30 seconds), which can cause BSOD or unexpected restarts during transient host storage latency events. Microsoft recommends setting the NVMe I/O timeout to **240 seconds**.
+Azure v5, v6, and v7 VM sizes use **Azure Boost** with NVMe as the storage data path. The default NVMe I/O timeout on some Windows versions is too short (10–30 seconds), which can cause BSOD or unexpected restarts during transient host storage latency events. Set the NVMe I/O timeout to **240 seconds**.
 
 > [!IMPORTANT]
 > This step is **critical** for production workloads on NVMe VM sizes.
