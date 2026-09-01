@@ -133,7 +133,7 @@ After the SFC scan completes, install Windows Updates and restart the computer.
 
 ## Determine and prepare the disk controller type
 
-Azure Virtual Machine sizes use different disk controller types to connect the OS disk and data disks to the VM. The two controller types are:
+Azure virtual machine sizes use different disk controller types to connect the OS disk and data disks to the VM. The two controller types are:
 
 | Controller Type | Description |
 |----------------|-------------|
