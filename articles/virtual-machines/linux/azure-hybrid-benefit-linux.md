@@ -810,6 +810,7 @@ Security improvements.
 **2.3.2**
 
 Patch CVE-2026-33818, CVE-2026-39821, CVE-2026-46600, CVE-2026-56853, CVE-2026-56858, CVE-2026-56859, CVE-2026-56860, and CVE-2026-56862.
+Security improvements.
 
 **2.3.1**
 
