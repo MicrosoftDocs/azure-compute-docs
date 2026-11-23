@@ -259,17 +259,7 @@ Write-Host "New IoTimeoutValue: $new (should be 240)"
 
 > For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](VHD_Prep_NVMe_Content_Proposal_Linux.md).
 
-### Step 5: Understand Trusted Launch implications
-
-If you plan to enable Trusted Launch on the Azure VM (recommended for security), be aware that Trusted Launch VMs **can't change their disk controller type after deployment**. This limitation means:
-
-- If you create a Trusted Launch VM with SCSI, you can't later switch to NVMe without recreating the VM.
-- If you create a Trusted Launch VM with NVMe, you can't resize to a SCSI-only size.
-- **Plan your target disk controller type BEFORE uploading and deploying.**
-
-For maximum flexibility without Trusted Launch, deploy to a dual-mode (SCSI,NVMe) size first, test NVMe readiness, then switch to NVMe-only sizes if needed.
-
-### Step 6: Validate before production deployment
+### Step 5: Validate before production deployment
 
 After uploading the VHD and creating a managed disk, test NVMe readiness before deploying to production:
 
