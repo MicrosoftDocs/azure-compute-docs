@@ -1,7 +1,7 @@
 ---
 title: Azure N-series NVIDIA GPU driver setup for Windows 
 description: How to set up NVIDIA GPU drivers for N-series VMs running Windows Server or Windows in Azure
-author: timiadebisi-ml
+author: Timileyin5
 manager: jkabat
 ms.service: azure-virtual-machines
 ms.subservice: sizes

@@ -104,9 +104,9 @@ landingContent:
           - text: Cloud Adoption Framework for Azure
             url: https://azure.microsoft.com/solutions/cloud-enablement/cloud-adoption-framework/
           - text: Azure Architecture Center
-            url: https://learn.microsoft.com/azure/architecture/
+            url: /azure/architecture/
           - text: Pricing calculator
             url: https://azure.microsoft.com/pricing/calculator/
           - text: Azure DevOps Roadmap
-            url: https://learn.microsoft.com/azure/devops/release-notes/features-timeline
+            url: /azure/devops/release-notes/features-timeline
 

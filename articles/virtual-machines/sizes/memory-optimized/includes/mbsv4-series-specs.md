@@ -17,5 +17,5 @@ ms.custom: include file
 | Memory         | 128 - 3892 GiB          |                      |
 | Local Storage  | None              |
 | Remote Storage | 64 Disks    | 64,000 - 780,000 IOPS <br>2,000 - 16,000 MBps |
-| Network        | 8 NICs          | 16,000 - 100,000 Mbps              | Interfaces: NetVSC, MANA
+| Network        | 8 NICs          | 16,000 - 100,000 Mbps              <br> Interfaces: NetVSC, MANA|
 | Accelerators   | None              |                       |

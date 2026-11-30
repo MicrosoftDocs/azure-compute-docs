@@ -62,7 +62,7 @@ To enable hibernation in the Azure portal, check the 'Enable hibernation' box du
 
 ### [CLI](#tab/enableWithCLI)
 
-To enable hibernation in the Azure CLI, create a VM by running the following [az vm create]() command with ` --enable-hibernation` set to `true`.
+To enable hibernation in the Azure CLI, create a VM by running the following [az vm create](/cli/azure/vm#az-vm-create) command with ` --enable-hibernation` set to `true`.
 
 ```azurecli
  az vm create --resource-group myRG \
