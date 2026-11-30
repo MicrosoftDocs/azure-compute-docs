@@ -47,7 +47,7 @@ sections:
           ```PowerShell
           azure-nvme-VM-update.ps1 [-subscription_id] <String> [-resource_group_name] <String> [-vm_name] <String> [[-disk_controller_change_to] <String>] [-vm_size_change_to] <String> [[-start_vm_after_update] <Boolean>] [[-write_logfile] <Boolean>]
           ```
-          For more details, refer to [SCSI to NVMe for Linux VMs](https://learn.microsoft.com/en-us/azure/virtual-machines/nvme-linux)
+          For more details, refer to [SCSI to NVMe for Linux VMs](/azure/virtual-machines/nvme-linux)
       - question: |
           How can I check if an image is tagged as NVMe? 
         answer: |

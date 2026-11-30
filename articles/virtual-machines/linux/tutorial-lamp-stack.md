@@ -30,7 +30,7 @@ This article walks you through how to deploy an Apache web server, MySQL, and PH
 > * Verify installation and configuration
 > * Install WordPress
 
-This setup is for quick tests or proof of concept. For more on the LAMP stack, including recommendations for a production environment, see the [Ubuntu documentation](https://help.ubuntu.com/community/ApacheMySQLPHP).
+This setup is for quick tests or proof of concept. For more on the LAMP stack, including recommendations for a production environment, see the [Ubuntu documentation](https://discourse.ubuntu.com/t/get-started-with-lamp-applications/11902).
 
 This tutorial uses the CLI within the [Azure Cloud Shell](/azure/cloud-shell/overview), which is constantly updated to the latest version. To open the Cloud Shell, select **Try it** from the top of any code block.
 

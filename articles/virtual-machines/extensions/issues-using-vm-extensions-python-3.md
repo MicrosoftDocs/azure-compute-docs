@@ -89,4 +89,4 @@ Consider these general recommendations before deploying extensions in the known-
 
 ## Next steps
 
-Please refer to [Other base system changes since 18.04 LTS - Python 3 by default](https://wiki.ubuntu.com/FocalFossa/ReleaseNotes#Python3_by_default) for additional information.
+Please refer to [Other base system changes since 18.04 LTS - Python 3 by default](https://wiki.ubuntu.com/Ubuntu_Studio/20.04/Beta) for additional information.

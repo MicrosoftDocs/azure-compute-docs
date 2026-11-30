@@ -13,11 +13,21 @@ ai-usage: ai-assisted
 
 During preview, per-disk resiliency is available in the following regions:
 
-| | | |
-| --- | --- | --- |
-| Canada Central | Canada East | Central India |
-| East Asia | Japan East | Korea Central |
-| North Central US | Poland Central | South Africa North |
-| Southeast Asia | Sweden Central | Switzerland North |
-| UK South | UK West | West Central US |
-| West US | West US 2 | West US 3 |
+- Canada Central 
+- Canada East 
+- Central India 
+- East Asia 
+- Japan East 
+- Korea Central 
+- North Central US 
+- Poland Central 
+- South Africa North 
+- Southeast Asia 
+- Sweden Central 
+- Switzerland North 
+- UK South 
+- UK West 
+- West Central US 
+- West US 
+- West US 2 
+- West US 3 

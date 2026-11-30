@@ -14,7 +14,7 @@ ms.update-cycle: 1095-days
 # Scaling in Service Fabric
 Azure Service Fabric makes it easy to build scalable applications by managing the services, partitions, and replicas on the nodes of a cluster. Running many workloads on the same hardware enables maximum resource utilization, but also provides flexibility in terms of how you choose to scale your workloads. This Channel 9 video describes how you can build scalable microservices applications:
 
-> [!VIDEO https://learn.microsoft.com/Events/Connect/2017/T116/player]
+> [!VIDEO https://aka.ms/docs/player?ev=connect-2017&session=t116]
 
 Scaling in Service Fabric is accomplished several different ways:
 

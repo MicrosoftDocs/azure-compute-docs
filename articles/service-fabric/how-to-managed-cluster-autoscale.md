@@ -20,7 +20,7 @@ ms.date: 03/22/2026
 * Can only be configured on a secondary node type in your cluster.
 * After enabling autoscale for a node type, make the following nodetype template changes to avoid overwriting the current node type VM count:
   * Configure the `vmInstanceCount` property to `-1` when redeploying the resource.
-  * Omit the [`sku.capacity`](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.servicefabricmanagedclusters.models.nodetypesku.capacity) property.
+  * Omit the [`sku.capacity`](/dotnet/api/azure.resourcemanager.servicefabricmanagedclusters.models.nodetypesku.capacity) property.
 * Only [Azure Monitor published metrics](/azure/azure-monitor/essentials/metrics-supported) are supported.
 
 >[!NOTE] 
@@ -78,7 +78,7 @@ The following will take you step by step through setup of a cluster with autosca
    ```
 
 >[!NOTE]
-> After this deployment completes, future cluster resource deployments must set the `vmInstanceCount` property to `-1` and omit the [`sku.capacity`](https://learn.microsoft.com/dotnet/api/azure.resourcemanager.servicefabricmanagedclusters.models.nodetypesku.capacity) property on secondary node types that have autoscale rules enabled to avoid overwriting the current VM count of the node type.
+> After this deployment completes, future cluster resource deployments must set the `vmInstanceCount` property to `-1` and omit the [`sku.capacity`](/dotnet/api/azure.resourcemanager.servicefabricmanagedclusters.models.nodetypesku.capacity) property on secondary node types that have autoscale rules enabled to avoid overwriting the current VM count of the node type.
 
 
 ## Enable or disable autoscaling on a secondary node type

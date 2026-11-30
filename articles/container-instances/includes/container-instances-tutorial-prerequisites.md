@@ -20,7 +20,7 @@ You must satisfy the following requirements to complete this tutorial:
 > Because the Azure Cloud shell doesn't include the Docker daemon, you *must* install both the Azure CLI and Docker Engine on your *local computer* to complete this tutorial. You can't use the Azure Cloud Shell for this tutorial.
 
 <!-- LINKS - External -->
-[docker-get-started]: https://docs.docker.com/engine/docker-overview/
+[docker-get-started]: https://docs.docker.com/engine/
 [docker-linux]: https://docs.docker.com/engine/installation/#supported-platforms
 [docker-mac]: https://docs.docker.com/desktop/install/mac-install/
 [docker-windows]: https://docs.docker.com/desktop/install/windows-install/
