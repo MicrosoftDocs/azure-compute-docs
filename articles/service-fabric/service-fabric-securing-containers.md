@@ -6,11 +6,14 @@ ms.author: bojanmiksin
 author: tomvcassidy
 ms.service: azure-service-fabric
 services: service-fabric
-ms.date: 03/22/2026
+ms.date: 11/30/2026
+ai-usage: ai-assisted
 # Customer intent: As a cloud developer working with Service Fabric, I want to import certificate files into a container service, so that I can securely manage authentication and communication for my applications.
 ---
 
 # Import a certificate file into a container running on Service Fabric
+
+This article explains how to make certificate files available to containers running on Service Fabric and import them for application authentication or secure communication. It covers certificate configuration for Windows and Linux clusters.
 
 > [!NOTE]
 > For Service Fabric clusters running on Azure, it is recommended to use [Service Fabric Application Managed Identity](./concepts-managed-identity.md) to provision application certificates from within a container. Managed Identity gives isolation of secrets and certificates at the service level, and allows application certificate provisioning to be part of the application's workflow, rather than the infrastructure's workflow. The CertificateRef mechanism will be deprecated in a future release.

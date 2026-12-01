@@ -6,16 +6,19 @@ ms.author: bojanmiksin
 author: tomvcassidy
 ms.service: azure-service-fabric
 services: service-fabric
-ms.date: 03/22/2026
+ms.date: 12/01/2026
+ai-usage: ai-assisted
 # Customer intent: "As a cloud application developer, I want to assign a system-managed identity to my Azure Service Fabric application so that I can secure access to resources without managing credentials explicitly."
 ---
 
 # Deploy Service Fabric application with system-assigned managed identity
 
+Assign a system-assigned managed identity to your Azure Service Fabric application to authenticate to Azure resources without managing credentials. This article shows how to configure the identity in your application template and bind it to services through the application and service manifests.
+
 > [!NOTE] 
 > Enabling identity for an existing app that was initially deployed using Azure cmdlets isn't supported.
 
-In order to access the managed identity feature for Azure Service Fabric applications, you must first enable the Managed Identity Token Service on the cluster. This service is responsible for the authentication of Service Fabric applications using their managed identities, and for obtaining access tokens on their behalf. Once the service is enabled, you can see it in Service Fabric Explorer under the **System** section in the left pane, running under the name **fabric:/System/ManagedIdentityTokenService** next to other system services.
+To access the managed identity feature for Azure Service Fabric applications, first you need to enable the Managed Identity Token Service on the cluster. This service is responsible for the authentication of Service Fabric applications using their managed identities, and for obtaining access tokens on their behalf. Once the service is enabled, you can see it in Service Fabric Explorer under the **System** section in the left navigation, running under the name **fabric:/System/ManagedIdentityTokenService** next to other system services.
 
 > [!NOTE] 
 > Deployments of Service Fabric applications with managed identities are supported starting with API version `"2019-06-01-preview"`. You can also use the same API version for application type, application type version, and service resources. The minimum supported Service Fabric runtime is 6.5 CU2. In addition, the build / package environment should also have the Service Fabric .NET SDK at CU2 or higher

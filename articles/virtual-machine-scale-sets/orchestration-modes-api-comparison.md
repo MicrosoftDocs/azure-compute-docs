@@ -5,7 +5,7 @@ author: fitzgeraldsteele
 ms.author: fisteele
 ms.topic: concept-article
 ms.service: azure-virtual-machine-scale-sets
-ms.date: 05/19/2026
+ms.date: 12/01/2026
 ms.reviewer: wwilliams
 ms.custom: mimckitt, vmss-flex
 # Customer intent: "As a cloud engineer managing virtual machines, I want to understand the API differences between Uniform and Flexible orchestration modes so that I can choose the best option for my workloads and streamline my management tasks."
@@ -13,11 +13,10 @@ ms.custom: mimckitt, vmss-flex
 
 # Orchestration modes API comparison 
 
-> [!NOTE]
-> We recommend using Flexible Virtual Machine Scale Sets for new workloads. Learn more about this new orchestration mode in our [Flexible Virtual Machine Scale Sets overview](flexible-virtual-machine-scale-sets.md).
-
 This article compares the API differences between Uniform and [Flexible orchestration](..\virtual-machines\flexible-virtual-machine-scale-sets.md) modes for Virtual Machine Scale Sets. To learn more about Uniform and Flexible Virtual Machine Scale Sets, see [orchestration modes](virtual-machine-scale-sets-orchestration-modes.md).
 
+> [!NOTE]
+> We recommend using Flexible Virtual Machine Scale Sets for new workloads. Learn more about this new orchestration mode in our [Flexible Virtual Machine Scale Sets overview](flexible-virtual-machine-scale-sets.md).
 
 ## Instance view
 

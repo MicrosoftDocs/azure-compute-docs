@@ -13,7 +13,7 @@ ms.custom: include file
 ---
 | Part | Quantity <br><sup>Count Units | Specs <br><sup>SKU ID, Performance Units, etc.  |
 |---|---|---|
-| Processor      | 8 - 128 vCPUs       | Intel Xeon E7-8890 v3 (Haswell) [x86-64] <br>Intel Xeon Platinum 8280M (Cascade Lake) [x86-64]                   |
+| Processor      | 8 - 128 vCPUs       | Intel Xeon E7-8890 v3 (Haswell) [x86-64] <br>Intel Xeon Platinum 8280M (Cascade Lake) [x86-64] and Intel Xeon 4th Gen Scalable (Sapphire Rapids) [x86-64]                  |
 | Memory         | 218.75 - 3892 GiB          |                      |
 | Local Storage  | 1 Disk           | 256 - 14336 GiB <br>10000 - 250000 IOPS (RR) <br>100 - 1600 MBps (RR)                   |
 | Remote Storage | 8 - 64 Disks    | 5000/125 - 80000/2000 IOPS <br>5000/125 - 80000/2000 MBps |
