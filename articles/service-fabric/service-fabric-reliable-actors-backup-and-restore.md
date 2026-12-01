@@ -6,12 +6,15 @@ ms.author: bojanmiksin
 author: tomvcassidy
 ms.service: azure-service-fabric
 services: service-fabric
-ms.date: 03/22/2026
+ms.date: 11/30/2026
+ai-usage: ai-assisted
 # Customer intent: As a developer implementing Azure Service Fabric actors, I want to configure backup and restore methods for my actor services, so that I can ensure data integrity and quick recovery of stateful applications.
 ---
 
 
 # Implement Reliable Actors back up and restore
+
+You can back up Reliable Actors state by exposing a backup method on a custom actor service. This article shows how to implement the method and call it through a remoting proxy.
 
 > [!NOTE]
 > Microsoft recommends to use [Periodic back up and restore](service-fabric-backuprestoreservice-quickstart-azurecluster.md) for configuring data backup of Reliable Stateful services and Reliable Actors. 
