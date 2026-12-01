@@ -39,8 +39,8 @@ This extension supports the following OS distros, depending on driver support fo
 
 |Driver | Linux: Ubuntu| Linux: Red Hat Enterprise Linux |
 |:---|:---|:---|
-|CUDA | 22.04 LTS | 7.9 |
-|GRID | 22.04 LTS <br> 24.04 LTS| 8.2 |
+|CUDA | 22.04 LTS <br> 24.04 LTS <br> 26.04 LTS |10.2 <br> 9.8 <br> 8.10 |
+|GRID | 22.04 LTS <br> 24.04 LTS <br> 26.04 LTS | 9.8 <br> 9.6 <br> 9.4 <br> 8.10 |
 
 > [!NOTE]
 > The latest supported CUDA drivers for NC-series VMs are currently 470.82.01. Later driver versions aren't supported on the K80 cards in NC. While the extension is being updated with this end of support for NC, install CUDA drivers manually for K80 cards on the NC-series.
