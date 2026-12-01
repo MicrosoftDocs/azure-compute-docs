@@ -6,13 +6,15 @@ ms.author: mimckitt
 ms.topic: how-to
 ms.service: azure-virtual-machine-scale-sets
 ms.subservice: proximity-placement-groups
-ms.date: 05/19/2026
+ms.date: 11/30/2026
 ms.reviewer: mimckitt
 ms.custom: devx-track-azurepowershell 
 # Customer intent: "As a cloud administrator, I want to create and manage proximity placement groups for Virtual Machine Scale Sets, so that I can ensure low latency and optimal performance for my applications deployed in Azure."
 ---
 
 # Create a proximity placement group using PowerShell
+
+Use proximity placement groups to keep your Virtual Machine Scale Sets close to other Azure compute resources and reduce network latency. This article shows how to use PowerShell to create a proximity placement group and deploy a scale set in it.
 
 > [!NOTE]
 > Many of the steps listed in this document apply to Virtual Machine Scale Sets using Uniform Orchestration mode. We recommend using Flexible Orchestration for new workloads. For more information, see [Orchesration modes for Virtual Machine Scale Sets in Azure](virtual-machine-scale-sets-orchestration-modes.md).
