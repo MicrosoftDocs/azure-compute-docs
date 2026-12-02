@@ -1,11 +1,11 @@
 ---
 title: MSP via CLI
 description: MSP via  CLI
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: how-to
 ms.date: 09/04/2025
-ms.author: minnielahoti
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
 ---
 

@@ -1,26 +1,33 @@
 ---
-title: ARM Templates
-description: Example of ARM templates with MSP
-author: minnielahoti
+title: ARM templates
+description: Azure Resource Manager template examples for configuring Metadata Security Protocol (MSP).
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: how-to
-ms.date: 04/15/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
+ai-usage: ai-assisted
 # Customer intent: As a cloud administrator, I want to deploy virtual machines using ARM templates with managed service provider (MSP) configurations, so that I can ensure consistent setup and management of virtual environments across both Windows and Linux platforms.
 ---
 
 # ARM templates
+
 This page provides examples of Azure Resource Manager (ARM) templates to:
 
-- [Deploy a Virtual Machine (VM) with MSP on Windows](#deploy-vm-with-msp-on-windows)
+- [Deploy a Virtual Machine (VM) with MSP on Windows](#deploy-a-vm-with-msp-on-windows)
 - [Deploy a VM with MSP on Linux](#deploy-a-vm-with-msp-on-linux)
 
-For both templates, `proxyAgentSettings` must be updated to configure MSP. Also, ensure the minimum API version is `2024-03-01`. For more details on the different settings for MSP, go to [Configuration](../configuration.md)
+For the Windows template, update `proxyAgentSettings` to configure MSP and use API version `2024-03-01` or later. The Linux template uses API version `2025-04-01` so it can install GPA during provisioning. For configuration details, see [MSP feature configuration](../configuration.md).
 
-## Deploy VM with MSP on Windows
+> [!IMPORTANT]
+> Before you deploy either template, confirm that the Azure VM Guest Agent is healthy in the selected image. Ensure that traffic to WireServer (`168.63.129.16`) and IMDS (`169.254.169.254`) bypasses all proxies. The VM requires direct access to WireServer over TCP ports 80 and 32526. Configure custom images with these proxy bypasses before first boot. For more information, see [Network and proxy requirements](../overview.md#network-and-proxy-requirements).
 
-The JSON below is an example of an ARM template that can be used to deploy a VM with MSP enabled. 
+These templates are illustrative starting points for the MSP. Review image references, network exposure, authentication, API versions, extension versions, upgrade settings, regional availability, and MSP modes before production use. Begin with both endpoints in `Audit` mode.
+
+## Deploy a VM with MSP on Windows
+
+The following JSON is an example ARM template for deploying a Windows VM with MSP enabled.
 ```json
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
@@ -129,6 +136,12 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
           "nullable": true
         }
       }
+    },
+    "adminUsername": {
+      "type": "String"
+    },
+    "adminPassword": {
+      "type": "secureString"
     },
     "vmSize": {
       "type": "String",
@@ -258,7 +271,7 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
         },
         "osProfile": {
           "computerName": "[parameters('vmName')]",
-          "adminUsername": "adminTest",
+          "adminUsername": "[parameters('adminUsername')]",
           "adminPassword": "[parameters('adminPassword')]"
         },
         "storageProfile": {
@@ -293,6 +306,8 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
 ```
 ## Deploy a VM with MSP on Linux
 
+Use a Linux image with cloud-init version 24.3 or later. The `addProxyAgentExtension` parameter defaults to `true`, which instructs the platform to install the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension during provisioning when the image doesn't already contain GPA. Set the parameter to `false` when the image already contains GPA.
+
 ```json
 {
     "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
@@ -304,6 +319,13 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
             "nullable": true,
             "metadata": {
                 "description": "Opt-in or Opt-out proxyagent feature"
+            }
+        },
+        "addProxyAgentExtension": {
+            "type": "bool",
+            "defaultValue": true,
+            "metadata": {
+                "description": "Whether to install the Proxy Agent extension during Linux VM provisioning. Set to false when the image already contains GPA."
             }
         },
         "proxyAgentWireServerSettingsJson": {
@@ -381,9 +403,6 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
         },
         "imageReference": {
             "type": "object",
-            "defaultValue": {
-                "sharedGalleryImageId": "/sharedgalleries/0a2c89a7-a44e-4cd0-b6ec-868432ad1d13-cloudinitdirectsig/images/proxyagent-testing-with-cloudinit-mariner-2/versions/latest"
-            },
             "properties": {
                 "publisher": {
                     "type": "String",
@@ -407,6 +426,12 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
                 }   
             }                    
         },
+            "adminUsername": {
+              "type": "String"
+            },
+            "adminPassword": {
+              "type": "secureString"
+            },
         "vmSize": {
             "type": "String",
             "defaultValue": "Standard_D2s_v3"
@@ -530,7 +555,7 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
         "vm":
         {
             "type": "Microsoft.Compute/virtualMachines",
-            "apiVersion": "2024-03-01",
+            "apiVersion": "2025-04-01",
             "name": "[parameters('vmName')]",
             "location": "[parameters('location')]",
             "dependsOn": [
@@ -542,8 +567,8 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
                 },
                 "osProfile": {
                     "computerName": "[parameters('vmName')]",
-                    "adminUsername": "adminTest",
-                    "adminPassword": "!QAZ2wsx3edc"
+                  "adminUsername": "[parameters('adminUsername')]",
+                  "adminPassword": "[parameters('adminPassword')]"
                 },
                 "storageProfile": {
                     "imageReference": "[parameters('imageReference')]"
@@ -558,6 +583,7 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
                 "securityProfile": {
                     "proxyAgentSettings": {
                         "enabled": "[parameters('proxyAgentEnabledValue')]",
+                    "addProxyAgentExtension": "[parameters('addProxyAgentExtension')]",
                         "wireServer": "[parameters('proxyAgentWireServerSettingsJson')]",
                         "imds": "[parameters('proxyAgentImdsSettingsJson')]",
                         "keyIncarnationId": "[parameters('proxyAgentKeyIncarnation')]"                    
@@ -565,23 +591,6 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
                 },
                 "availabilitySet": "[if(equals(parameters('availabilitySet'), 'null'), json('null'), variables('availabilitySet'))]"
             }
-        },
-        "extension": {
-            "type": "Microsoft.Compute/virtualMachines/extensions",
-            "apiVersion": "2024-03-01",
-            "name": "[format('{0}/AzureProxyAgentExtension', parameters('vmName'))]",
-            "location": "[parameters('location')]",
-            "dependsOn": [
-                "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]"
-             ],
-            "properties": {
-                "publisher": "Microsoft.CPlat.ProxyAgent",
-                "type": "ProxyAgentLinux",
-                "typeHandlerVersion": "1.0",
-                "autoUpgradeMinorVersion": false,
-                "enableAutomaticUpgrade": false,
-                "settings": {}
-            }       
         }
     },
     "outputs": {
@@ -592,3 +601,14 @@ The JSON below is an example of an ARM template that can be used to deploy a VM 
     }
 }
 ```
+
+## Validate the deployment
+
+After each deployment or configuration change:
+
+1. Confirm that the VM or scale-set instance reports successful provisioning.
+1. Follow [Validate MSP health and rules](../brownfield.md#validate-msp-health-and-rules) to verify GPA component health and the intended inline modes or linked rules.
+1. Review GPA audit logs for unexpected requests.
+1. Run a benign VM extension operation. If the workload uses Azure Backup or restore points, validate those operations before you move to `Enforce` mode.
+
+For scale sets or large VM fleets, deploy to a small batch first. Expand the rollout only after Guest Agent and GPA health, extension operations, and workload-specific backup or restore-point operations succeed.
