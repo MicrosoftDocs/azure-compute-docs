@@ -7,6 +7,7 @@ author: tomvcassidy
 ms.service: azure-service-fabric
 ms.custom: devx-track-azurepowershell
 services: service-fabric
+ai-usage: ai-assisted
 ms.date: 12/01/2026
 # Customer intent: As a cloud system administrator, I want to effectively scale my Service Fabric cluster by adding or removing nodes and configuring auto-scale rules, so that I can optimize resource allocation based on application demand and ensure high availability for my services.
 ---
@@ -16,9 +17,9 @@ ms.date: 12/01/2026
 Scale your Azure Service Fabric cluster in or out by removing or adding nodes to match application demand. This article explains how to configure autoscale rules or manually adjust node counts, including the requirements for safely removing nodes.
 
 > [!IMPORTANT]
-> If you've never performed this activity before, it's recommended you start by reading and understanding [Service Fabric cluster capacity planning considerations](service-fabric-cluster-capacity.md), before continuing on with this article.
+> If you haven't scaled your Azure Service Fabric cluster before, it's recommended you start by reading and understanding [Service Fabric cluster capacity planning considerations](service-fabric-cluster-capacity.md), before continuing on with this article.
 
-Scaling compute resources to source your application work load requires intentional planning, will nearly always take longer than an hour to complete for a production environment, and does require you to understand your workload and business context; in fact if you have never done this activity before, it's recommended you start by reading and understanding [Service Fabric cluster capacity planning considerations](service-fabric-cluster-capacity.md), before continuing the remainder of this document. This recommendation is to avoid unintended LiveSite issues, and it's also recommended you successfully test the operations you decide to perform against a non-production environment. At any time you can [report production issues or request paid support for Azure](service-fabric-support.md#create-an-azure-support-request). For engineers allocated to perform these operations that possess appropriate context, this article will describe scaling operations, but you must decide and understand which operations are appropriate for your use case; such as what resources to scale (CPU, Storage, Memory), what direction to scale (Vertically or Horizontally), and what operations to perform (Resource Template deployment, Portal, PowerShell/CLI).
+Plan cluster scaling operations around your application's capacity and availability requirements. Test your scaling procedure in a nonproduction environment before applying it to production, and allow time for node provisioning or removal. Before scaling in, verify that the remaining nodes meet your cluster's reliability requirements and your services' replica requirements. If you need assistance, see [Service Fabric support options](service-fabric-support.md#create-an-azure-support-request).
 
 
 [!INCLUDE [updated-for-az](~/reusable-content/ce-skilling/azure/includes/updated-for-az.md)]
