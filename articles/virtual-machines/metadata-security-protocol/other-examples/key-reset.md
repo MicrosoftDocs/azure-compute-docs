@@ -1,18 +1,22 @@
 ---
-title: Reset a Latched Key
+title: Reset a latched key
 description: Learn about key reset for virtual machines.
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: how-to
-ms.date: 04/08/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
+ai-usage: ai-assisted
 # Customer intent: "As a virtual machine administrator, I want to reset the latched key for my VM, so that I can restore its access to necessary services after a key mismatch or loss."
 ---
 
 # Reset a latched key
 
 If a virtual machine (VM) loses its copy of the latched key, a disk is migrated to a new VM. If any other key mismatch occurs, the VM can't access WireServer or Azure Instance Metadata Service. Resetting the key brings the VM back to a healthy state if the key is lost or unmatched between host and guest.
+
+> [!IMPORTANT]
+> A key reset doesn't repair proxy routing or blocked WireServer connectivity. First confirm direct, no-proxy access to `168.63.129.16` over TCP ports 80 and 32526. Reset the key only when the latched key is lost, mismatched, or compromised. For connectivity checks, see [WireServer traffic is being sent through a proxy](../troubleshoot-guide.md#wireserver-traffic-goes-through-a-proxy).
 
 > [!NOTE]
 > The VM owner must request the key reset. Metadata services can't distinguish between an attacker or the Guest Proxy Agent requesting a reset when the key is lost, so resets can't be issued from within the VM.

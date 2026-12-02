@@ -1,11 +1,11 @@
 ---
 title: Disable MSP
 description: Learn how to disable Metadata Security Protocol (MSP) by using the REST API and the Azure portal.
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: how-to
 ms.date: 04/08/2025
-ms.author: minnielahoti
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
 # Customer intent: "As an IT administrator, I want to disable the Managed Service Proxy (MSP) for my virtual machines, so that I can manage security settings more effectively and allow requests to flow normally."
 ---

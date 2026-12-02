@@ -1,12 +1,13 @@
 ---
-title: Enable MSP on an Existing Virtual Machine or Virtual Machine Scale Set
+title: Enable MSP on an existing virtual machine or virtual machine scale set
 description: Learn about the methods for enabling Metadata Security Protocol (MSP) on existing VMs or virtual machine scale sets.
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: how-to
-ms.date: 04/08/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
+ai-usage: ai-assisted
 # Customer intent: "As an IT administrator managing existing Virtual Machines, I want to enable the Metadata Security Protocol on my VMs or Scale Sets so that I can enhance security and compliance for my cloud infrastructure."
 ---
 
@@ -16,8 +17,15 @@ This article explains the ways that you can enable Metadata Security Protocol (M
 
 ## Prerequisites
 
+- Confirm that MSP is available for your subscription and region. For more information, see [Availability and registration](./overview.md#availability-and-registration).
 - Ensure that your image of choice is [compatible](./overview.md#compatibility).
+- Confirm that the Azure VM Guest Agent is healthy and that VM extension operations are enabled.
+- Confirm direct, no-proxy connectivity to WireServer at `168.63.129.16` over TCP ports 80 and 32526. For more information, see [Network and proxy requirements](./overview.md#network-and-proxy-requirements).
+- Check machine, system, WinHTTP, environment, service, and transparent proxy configuration. Configure each applicable proxy to bypass `168.63.129.16` and `169.254.169.254`.
+- Preserve RDP, SSH, or Azure Serial Console access for recovery before rollout.
 - Familiarize yourself with the [basic configuration](./configuration.md#msp-feature-configuration) options.
+
+Start with both WireServer and Azure Instance Metadata Service in `Audit` mode. Validate GPA health, audit logs, and representative VM operations before you move either endpoint to `Enforce` mode.
 
 ## Enable MSP on a VM
 
@@ -55,13 +63,31 @@ PATCH https://management.azure.com/subscriptions/{subscription-id}/resourceGroup
 
 For Windows VMs, if `ProxyAgentSettings.Enabled` is `true`, the `Microsoft.CPlat.ProxyAgent.ProxyAgentWindows` extension is installed by default.
 
-For Linux VMs, setting `ProxyAgentSettings.Enabled` to `true` doesn't implicitly install the Proxy Agent extension. To enable the Proxy Agent through the Proxy Agent extension, there must be an explicit `PUT` REST API call on the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension. The purpose of the Proxy Agent extension is to enable, automatically update, and report the status of the Proxy Agent.
+For Linux VMs, setting `proxyAgentSettings.enabled` to `true` alone doesn't implicitly install the Proxy Agent extension. During initial provisioning with API version `2025-04-01` or later, set `proxyAgentSettings.addProxyAgentExtension` to `true` to install the extension implicitly. For an existing VM, use an explicit `PUT` REST API call on the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension. The purpose of the Proxy Agent extension is to enable, automatically update, and report the status of the Proxy Agent.
 
-### Validate linked rules
+> [!WARNING]
+> If the VM can't receive instructions from WireServer, don't depend on a new VM extension or Guest Agent self-update to repair it. Restore direct WireServer connectivity through an existing in-guest or out-of-band access path before you retry deployment.
 
-To validate that the linked rules were applied to your VM, check the VM instance view to confirm the status of the `Microsoft.CPlat.ProxyAgent.ProxyAgentWindows` extension for Windows and the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension for Linux.
+### Validate MSP health and rules
 
-The `ComponentStatus/ProxyAgentStatus/succeeded` status should have an `imdsRuleId` value and a `wireServerRuleId` value. These values should map to the reference ID of `InVMAccessControlProfile`.
+After you enable MSP, validate both the in-guest component health and the applied configuration:
+
+1. In the VM instance view, confirm that the `Microsoft.CPlat.ProxyAgent.ProxyAgentWindows` extension for Windows or the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension for Linux reports `ProvisioningState/succeeded`.
+1. In the `ComponentStatus/ProxyAgentStatus/succeeded` message or the GPA `status.json` file, confirm these values:
+
+  | Status | Expected value |
+  | --- | --- |
+  | `proxyAgentStatus` | `SUCCESS` |
+  | `keyLatchStatus.status` | `RUNNING` |
+  | `ebpfProgramStatus.status` | `RUNNING` |
+  | `proxyListenerStatus.status` | `RUNNING` |
+
+1. For linked rules, confirm that the status includes `imdsRuleId` and `wireServerRuleId` values that match the referenced `InVMAccessControlProfile` resources.
+1. For inline configuration, confirm that `secureChannelState` reports the intended `Audit` or `Enforce` mode for both endpoints. Inline configuration doesn't require linked rule IDs.
+1. Review GPA audit logs for unexpected denied or flagged requests.
+1. Run a benign VM extension operation to confirm that the Azure VM Guest Agent can receive and process platform instructions. If the workload uses Azure Backup or restore points, validate those operations before you move to `Enforce` mode.
+
+The following example shows the linked rule IDs and component health in a successful instance view response:
 
 ```json
 "extensions": [
@@ -103,4 +129,4 @@ The `ComponentStatus/ProxyAgentStatus/succeeded` status should have an `imdsRule
 
 ## Enable MSP on a virtual machine scale set
 
-The preceding steps for enabling MSP on a VM also apply to a virtual machine scale set.
+The preceding steps for enabling MSP on a VM also apply to a virtual machine scale set. Update a small batch of instances first. Validate Guest Agent and GPA health, extension operations, and workload-specific backup or restore-point operations before you expand the rollout.

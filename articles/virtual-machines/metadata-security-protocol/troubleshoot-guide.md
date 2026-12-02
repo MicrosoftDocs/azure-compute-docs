@@ -1,18 +1,76 @@
 ---
 title: Troubleshoot MSP
 description: Get troubleshooting guidance for using Metadata Security Protocol (MSP).
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: troubleshooting-general
-ms.date: 04/08/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
+ai-usage: ai-assisted
 # Customer intent: "As a cloud administrator, I want to troubleshoot deployment issues for virtual machines using the Metadata Security Protocol, so that I can ensure their secure and efficient operation."
 ---
 
 # Troubleshoot MSP
 
 This article provides some basic troubleshooting guidance for using the Metadata Security Protocol (MSP) feature with virtual machines (VMs) or virtual machine scale sets. If you can't resolve your problem by using this guidance, contact the support team.
+
+## WireServer traffic goes through a proxy
+
+The Azure VM Guest Agent and Guest Proxy Agent (GPA) require direct access to WireServer at `168.63.129.16`. Allowing the address through a proxy isn't sufficient.
+
+### Symptoms
+
+A proxy-routed WireServer connection can cause these symptoms:
+
+- New VM extension instructions aren't processed, or extension operations fail.
+- Azure Backup or restore-point operations fail.
+- The VM continues to report some status but doesn't receive new goal state or `/vmsettings` instructions.
+- HTTP responses contain proxy product headers or branding, return a proxy-generated `404` response for `/vmsettings`, or appear in proxy logs as requests to `168.63.129.16`.
+- An explicit no-proxy request succeeds, but a request that uses the default HTTP configuration fails or returns a different response.
+
+### Check proxy bypass
+
+Inspect every proxy layer that can affect the service context used by the Azure VM Guest Agent and GPA:
+
+- Machine and system proxy configuration.
+- WinHTTP proxy configuration on Windows.
+- `HTTP_PROXY`, `HTTPS_PROXY`, and `NO_PROXY` environment variables.
+- Service-account or service-unit proxy configuration.
+- Transparent proxy, firewall, or network appliance interception rules.
+
+Configure each applicable layer to bypass `168.63.129.16`. Also bypass Azure Instance Metadata Service at `169.254.169.254`. Run the checks from the same service context as the agents when your approved diagnostic process supports it.
+
+### Test direct WireServer connectivity
+
+On Windows, open an elevated PowerShell session and run the following command:
+
+```powershell
+curl.exe --noproxy "*" -H "Metadata:true" "http://168.63.129.16/?comp=versions"
+Test-NetConnection -ComputerName 168.63.129.16 -Port 80
+Test-NetConnection -ComputerName 168.63.129.16 -Port 32526
+```
+
+On Linux, run the following commands as `root`. The TCP tests require `nc`:
+
+```bash
+curl --noproxy "*" -H "Metadata:true" "http://168.63.129.16/?comp=versions"
+nc -vz 168.63.129.16 80
+nc -vz 168.63.129.16 32526
+```
+
+The HTTP response must come from WireServer, not a proxy. A successful TCP test confirms reachability to a port, but it doesn't prove that an HTTP client or service bypasses its configured proxy. Compare the explicit no-proxy request with the default request when you investigate inconsistent behavior.
+
+### Restore connectivity
+
+1. Add `168.63.129.16` and `169.254.169.254` to every applicable proxy bypass or no-proxy configuration.
+1. Remove transparent interception for these addresses.
+1. Restart only the services or components specified by your approved operational runbook.
+1. Repeat the direct HTTP and TCP tests.
+1. Verify the Azure VM Guest Agent and GPA health, and then test the affected extension, backup, or restore-point operation.
+
+> [!WARNING]
+> If the VM can report status but can't receive new platform instructions, an extension deployment, Guest Agent self-update, or platform rollback might not repair it. Restore direct WireServer connectivity through existing RDP, SSH, or Azure Serial Console access. Contact Azure Support if no in-guest or out-of-band access path is available.
 
 ## Deployment failed for a new VM or virtual machine scale set
 
@@ -22,7 +80,9 @@ In Windows, the platform automatically installs the necessary components: Guest 
 
 1. Ensure that you're using a supported OS version.
 1. Ensure that the failure code is MSP related.
-1. Retry the deployment. Transient failures are a part of cloud computing.
+1. Follow [WireServer traffic is being sent through a proxy](#wireserver-traffic-goes-through-a-proxy) to validate direct connectivity.
+1. Check the GPA component status and deployment error table in this article.
+1. Correct the identified OS, network, proxy, or configuration problem before you retry the deployment. If all checks pass, review Azure service health or contact Azure Support before you classify the failure as transient.
 
 ### Linux
 
@@ -34,11 +94,11 @@ Ensure that you're using a valid image:
 The exact failure depends on whether your image is misconfigured or a platform failure occurred:
 
 | GPA installed | Cloud-init version | Expected failure | Cause |
-|--|--|--|--|
-| No | Earlier than 24.3| `Linux.OSProvisioningInternalError`<br><br>`Linux.Cloud-Init` successfully reported ready for provisioning, but the platform failed to record success. | VM might fail provisioning even though cloud-init reports ready.|
-| No | 24.3 or later| `Linux.Cloud-Init` failed because `azure-proxy-agent` is not found. | Cloud-init reports failure to the platform after detecting that the GPA is not installed. |
-| Yes | Earlier than 24.3| `Linux.OSProvisioningInternalError` | Cloud-init might report ready before the GPA is configured, because it's GPA-unaware. Failures might happen up to 100% of the time, depending on the scenario. |
-| Yes | 24.3 or later| Cloud-init reports that the GPA is unhealthy. | Any of these items could be the cause: eBPF setup failure, failure to enable cgroup v2, generic startup failure, failure to acquire a key. |
+| --- | --- | --- | --- |
+| No | Earlier than 24.3 | `Linux.OSProvisioningInternalError`<br><br>`Linux.Cloud-Init` successfully reported ready for provisioning, but the platform failed to record success. | VM might fail provisioning even though cloud-init reports ready. |
+| No | 24.3 or later | `Linux.Cloud-Init` failed because `azure-proxy-agent` is not found. | Cloud-init reports failure to the platform after detecting that the GPA is not installed. |
+| Yes | Earlier than 24.3 | `Linux.OSProvisioningInternalError` | Cloud-init might report ready before the GPA is configured, because it's GPA-unaware. Failures might happen up to 100% of the time, depending on the scenario. |
+| Yes | 24.3 or later | Cloud-init reports that the GPA is unhealthy. | Any of these items could be the cause: eBPF setup failure, failure to enable cgroup v2, generic startup failure, failure to acquire a key. |
 
 ## MSP is enabled but not applied
 
@@ -56,11 +116,11 @@ Sometimes the delay is longer than anticipated. To begin, check the status repor
 
 2. Check `proxyAgentStatus` in the `status.json` file and ensure that the value is `SUCCESS`. If it's not `SUCCESS`, check these other statuses:
 
-   |Status| Expected value|
-   |--|--|
-   |`keyLatchStatus`| `RUNNING` |
-   |`ebpfProgramStatus`| `RUNNING`|
-   |`proxyListenerStatus`|`RUNNING`|
+  | Status | Expected value |
+  | --- | --- |
+  | `keyLatchStatus` | `RUNNING` |
+  | `ebpfProgramStatus` | `RUNNING` |
+  | `proxyListenerStatus` | `RUNNING` |
 
 ### GPA is missing or not running
 
@@ -73,7 +133,7 @@ Control Resource Plane (CRP) implicitly installs these Windows services by using
 
 #### Linux VM
 
-For Linux VMs, the GPA must be included in the base image. Or you can explicitly add the GPA VM extension `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` before you enable the MSP feature.
+For Linux VMs, GPA can be included in the base image or installed through the `Microsoft.CPlat.ProxyAgent.ProxyAgentLinux` extension. During initial provisioning with API version `2025-04-01` or later, set `proxyAgentSettings.addProxyAgentExtension` to `true` to install the extension implicitly. For an existing VM, explicitly install the extension before you enable MSP.
 
 Prerequisites are:
 
@@ -116,7 +176,7 @@ SERVICE_NAME: eBPFCore
         WAIT_HINT          : 0x0
 ```
 
-Here's the code that shows the `RUNNING` state for a Linux VM:
+Here's the code that shows the `RUNNING` state for the `NetEbpfExt` driver on a Windows VM:
 
 ```
 c:\>sc query NetEbpfExt
@@ -187,6 +247,8 @@ Follow the [instructions for resetting a key](#you-need-to-reset-a-key) in this 
 
 If your VM's long-lived key is lost, it no longer communicates with Azure Instance Metadata Service or WireServer. Without the key, a new one can't be safely issued to the VM automatically. Additionally, if the key is compromised in some way, it must be reset to maintain security.
 
+Before you reset the key, confirm that WireServer traffic is direct and healthy. A key reset doesn't repair proxy routing or blocked network connectivity. Reset the key only when the latched key is lost, mismatched, or compromised.
+
 To reset a key:
 
 1. Refer to [Reset a latched key](other-examples/key-reset.md) for complete documentation on the `KeyIncarnationId` field of the `ProxyAgentSettings` section of the VM model.
@@ -197,13 +259,13 @@ To reset a key:
 
 ## You got an error code
 
-|Error code | Error message | Action |
-|--|--|--|
-| `ProxyAgentNotSupportedInRegion` |"Creation of VMs or Virtual Machine Scale Sets with ProxyAgent feature isn't supported in this region." |Choose a supported region. |
-| `SubscriptionNotEnabledForProxyAgentFeature` | "The subscription is not registered for the private preview of ProxyAgent feature." | [Register the feature flag](/azure/virtual-machines/metadata-security-protocol/overview#register-the-feature-flags). |
+| Error code | Error message | Action |
+| --- | --- | --- |
+| `ProxyAgentNotSupportedInRegion` | "Creation of VMs or Virtual Machine Scale Sets with ProxyAgent feature isn't supported in this region." | Choose a supported region. |
+| `SubscriptionNotEnabledForProxyAgentFeature` | "The subscription isn't registered for the preview of ProxyAgent feature." | [Register the preview feature](./overview.md#availability-and-registration). |
 | `BadRequest` | "The property `securityProfile.proxyAgentSettings.wireServer.inVMAccessControlProfileReferenceId` can't be used together with property `securityProfile.proxyAgentSettings.wireServer.mode'`" <br><br>"The property `securityProfile.proxyAgentSettings.imds.inVMAccessControlProfileReferenceId` can't be used together with property `securityProfile.proxyAgentSettings.imds.mode`." | Fix the parameter. |
 | `BadRequest` | "The value `securityProfile.proxyAgentSettings.keyIncarnationId` can only be incremented." | Fix the parameter. |
-| `BadRequest` | "The value of parameter `securityProfile.proxyAgentSettings.wireServer.mode` is invalid." <br><br>"The value of parameter `securityProfile.proxyAgentSettings.imds.mode` is invalid." | Provide a valid value: `Audit`, `Enable`, `Disabled`. |
+| `BadRequest` | "The value of parameter `securityProfile.proxyAgentSettings.wireServer.mode` is invalid." <br><br>"The value of parameter `securityProfile.proxyAgentSettings.imds.mode` is invalid." | Provide a valid value: `Audit`, `Enforce`, `Disabled`. |
 | `InvalidParameter` | "The resource id '{0}' isn't a valid gallery `inVMAccessControlProfile` reference. A gallery `inVMAccessControlProfile` reference should be a valid resource identifier, of the format: '/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Compute/galleries/{galleryName}/inVMAccessControlProfiles/{profileName}/versions/{version}'." | Fix the parameter value. |
 | `BadRequest`/`GalleryInVMAccessControlProfileNotMatchOSDisk` | "Current Gallery `InVMAccessControlProfile` Version {0} supports OS {1}, while current OSDisk's OS is {2}." | Fix the parameter value. |
 | `BadRequest`/`GalleryInVMAccessControlProfileNotMatchHostEndpointType` | "Current Gallery `InVMAccessControlProfile` Version {0} is for host endpoint {1}, while current referred by {2}." | Fix the parameter value. |
