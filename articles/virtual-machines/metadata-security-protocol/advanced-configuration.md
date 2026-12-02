@@ -1,18 +1,19 @@
 ---
-title: Advanced Configuration for MSP
-description: Learn about allowlists for Metadata Security Protocol (MSP).
-author: minnielahoti
+title: Advanced configuration for MSP
+description: Learn about allow lists for Metadata Security Protocol (MSP).
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: concept-article
-ms.date: 04/08/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
-# Customer intent: "As a cloud security administrator, I want to define custom RBAC allowlists for metadata service endpoints, so that I can enhance the security of our virtual machines by restricting access to necessary applications and users only."
+ai-usage: ai-assisted
+# Customer intent: "As a cloud security administrator, I want to define custom RBAC allow lists for metadata service endpoints, so that I can enhance the security of our virtual machines by restricting access to necessary applications and users only."
 ---
 
 # Advanced configuration for MSP
 
-When you're working with Metadata Security Protocol (MSP), you can optionally define custom role-based access control (RBAC) allowlists for metadata service endpoints on a per-user and/or per-process basis. A new resource type in Azure Compute Gallery, `InVMAccessControlProfile`, enables these allowlists.
+When you're working with Metadata Security Protocol (MSP), you can optionally define custom role-based access control (RBAC) allow lists for metadata service endpoints on a per-user and/or per-process basis. A new resource type in Azure Compute Gallery, `InVMAccessControlProfile`, enables these allow lists.
 
 ## Motivation
 
@@ -25,6 +26,9 @@ The `InVMAccessControlProfile` resource type enables you to define more granular
 
 The new resource type facilitates managing these configurations at scale. The rules that are appropriate for your VM depend on what software it's running. You can use `InVMAccessControlProfile` to define your configuration once and link it against all applicable VMs.
 
+> [!IMPORTANT]
+> Preserve the identities and privileges required by the Azure VM Guest Agent, GPA, provisioning components, extension handlers, monitoring agents, and recovery tools used by the workload. Omitting required access can prevent the VM from receiving platform instructions or recovering from a configuration problem.
+
 > [!NOTE]
 > We recommend treating these controls as *defense in depth* in your threat modeling. These controls can significantly enhance the security of a workload, but they're best used as extra protection instead of as core isolation mechanisms.
 >
@@ -33,12 +37,12 @@ The new resource type facilitates managing these configurations at scale. The ru
 ## Properties
 
 | Property | Type | Details |
-|--|--|--|
-| `mode` |Enumeration: `"Audit" \| "Enforce" \| "Disabled"` | See  [Inline configuration](./configuration.md#inline-configuration). |
+| --- | --- | --- |
+| `mode` | Enumeration: `"Audit" \| "Enforce" \| "Disabled"` | See [Inline configuration](./configuration.md#inline-configuration). |
 | `defaultAccess` | Enumeration: `"Allow" \| "Deny"` | Controls if an endpoint is accessible or restricted when no privileges for that resource are specified. See [Privileges](#privileges) later in this article. |
 | `rules` | `object` | The RBAC definition to apply. See [Writing rules](#writing-rules) later in this article. |
 
-## MSP allowlist (RBAC) concepts
+## MSP allow list (RBAC) concepts
 
 The first step of access control is to verify the identity of the client. Normally, identity verification uses some type of a credential. MSP was designed to avoid introducing any breaking changes to clients, to maximize compatibility and make onboarding easier. Additionally, having clients upgraded with credentials introduces another layer of trust bootstrapping problems to solve.
 
@@ -59,7 +63,7 @@ With MSP, you can define a set of conditions to be evaluated against a property 
 The GPA supports writing *exact match* rules against these metadata items:
 
 | Process metadata | Description |
-|--|--|
+| --- | --- |
 | `username` | The human-readable name of the account that the process is running under. |
 | `groupName` | The human-readable name of the group that contains the account that the process is running under. A user can belong to multiple groups. Conditions here are implemented as a *set contains* operation. |
 | `processName` | The display name of the process. This name is purely defense in depth. |
@@ -82,7 +86,7 @@ The definition would generate the following validation:
 
 ```c#
 bool isWebServerIdentity = properties["exePath"] == "/usr/sbin/apache2"
-    && properties["exePath"] == "apache2"
+  && properties["processName"] == "apache2"
     && properties["groups"].contains("www-data");
 ```
 
@@ -117,7 +121,7 @@ Privileges are defined with a `name` value, a `path` value, and an optional set 
 You can use default access (`defaultAccess`) modes to slowly lock down a workload. You can also use them to simplify rule authoring when you want to restrict access to only specific endpoints.
 
 | `defaultAccess` mode | Behavior |
-|--|--|
+| --- | --- |
 | `Deny` | If no explicit assignment exists to authorize the guest app to access the requested resource, the request is rejected. |
 | `Allow` | If no rules exist for a specific privilege, access is allowed by default. If any privilege for that resource exists, the behavior reverts to denying by default for that resource. |
 
@@ -126,9 +130,13 @@ You can use default access (`defaultAccess`) modes to slowly lock down a workloa
 
 ## Writing rules
 
-Specifying an allowlist via RBAC rules is optional. But if you specify one, you must supply *all* fields. For example, if you didn't have any `roles` values to define, you would still provide the empty array.
+Specifying an allow list via RBAC rules is optional. But if you specify one, you must supply *all* fields. For example, if you didn't have any `roles` values to define, you would still provide the empty array.
 
 The easiest way to generate rules is by first running MSP in `Audit` mode. Then, [use the audit logs to generate rules](./other-examples/audit-logs-to-rules.md).
+
+Observe the workload in `Audit` mode through representative operating periods before you use `Enforce` mode. Include startup, provisioning, extension installation and update, monitoring, backup, restore-point, patching, and recovery scenarios that the workload uses. Review denied or flagged requests, update the allow list, and repeat the observation period until expected operations no longer depend on an omitted identity or privilege.
+
+Move a small batch of VMs or scale-set instances to `Enforce` first. After the transition, confirm GPA health and rerun the representative workload operations before you expand the rollout.
 
 The following full Azure Instance Metadata Service schema expansion shows an example of the `rules` subsection:
 

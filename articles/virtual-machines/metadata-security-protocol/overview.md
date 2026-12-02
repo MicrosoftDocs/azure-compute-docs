@@ -1,12 +1,13 @@
 ---
 title: Metadata Security Protocol (MSP)
 description: Get an overview of the Metadata Security Protocol feature.
-author: minnielahoti
+author: kaisulkin
 ms.service: azure-virtual-machines
 ms.topic: concept-article
-ms.date: 09/04/2025
-ms.author: minnielahoti
+ms.date: 08/10/2026
+ms.author: kaisulkin
 ms.reviewer: azmetadatadev
+ai-usage: ai-assisted
 # Customer intent: As a cloud administrator, I want to implement the Metadata Security Protocol so that I can enhance the security of instance metadata services against attacks and protect sensitive VM credentials from potential threats.
 ---
 
@@ -24,6 +25,27 @@ MSP closes the most common vulnerabilities by:
 
 - Addressing the root cause of these attacks.
 - Introducing strong authentication and authorization concepts to cloud metadata services.
+
+## Network and proxy requirements
+
+> [!IMPORTANT]
+> Don't route Azure platform traffic through a proxy. The Azure VM Guest Agent and Guest Proxy Agent (GPA) require direct access to WireServer at `168.63.129.16` over TCP ports 80 and 32526. Configure HTTP, HTTPS, system, service, and transparent proxies to bypass this IP address. Allowing the address through a proxy isn't sufficient. Also configure proxy bypass for Azure Instance Metadata Service at `169.254.169.254`.
+
+Validate the bypass from the same service context that runs the Azure VM Guest Agent and GPA. A successful TCP connection alone doesn't prove that an HTTP request bypasses the proxy. For more information about the Azure platform virtual IP address, see [What is IP address 168.63.129.16?](/azure/virtual-network/what-is-ip-address-168-63-129-16)
+
+The Azure VM Guest Agent and GPA are separate components:
+
+- The Azure VM Guest Agent receives platform instructions from WireServer and HostGAPlugin, manages VM extensions, and reports VM status.
+- The GPA protects requests to WireServer and Azure Instance Metadata Service when MSP is enabled.
+
+GPA deployment and recovery depend on a healthy Azure VM Guest Agent forward path. If a VM can report status but can't receive new platform instructions, extension deployment, backup or restore-point operations, Guest Agent updates, and GPA installation or recovery can fail.
+
+> [!WARNING]
+> Don't rely on a new VM extension, Guest Agent self-update, or platform rollback to repair a VM after WireServer communication fails. Preserve an existing in-guest or out-of-band access path so that you can restore direct connectivity.
+
+## Availability and registration
+
+MSP is in preview, requires the `Microsoft.Compute/ProxyAgentPreview` preview feature to be registered for the subscription, and is available only in supported regions. For instructions to register a preview feature and check its registration state, see [Set up preview features in an Azure subscription](/azure/azure-resource-manager/management/preview-features). Confirm regional availability before you deploy MSP.
 
 ## Compatibility
 
@@ -44,7 +66,6 @@ The following items are currently not supported:
 - SUSE Linux Enterprise Server 15 SP4+
 - Ephemeral disks
 - Compatibility with Azure Backup
-- ARM64
 
 ## Enhanced security
 
@@ -57,7 +78,7 @@ The Guest Proxy Agent (GPA) hardens against these types of attacks by:
 
 At provisioning time, the metadata service establishes a trusted delegate within the guest (the GPA). A long-lived secret is negotiated to authenticate with the trusted delegate. The delegate must endorse all requests to the metadata service by using a [hash-based message authentication code (HMAC)](https://en.wikipedia.org/wiki/HMAC). The HMAC establishes a point-to-point trust relationship with strong authorization.
 
-The GPA uses [eBPF](https://ebpf.io/what-is-ebpf/) to intercept HTTP requests to the metadata service. eBPF enables the GPA to verify the identity of the in-guest software that made the request. The GPA uses eBPF to intercept requests without requiring an extra kernel module. GPA uses this information to compare the identity of the client against an allowlist defined as a part of the VM model in Azure Resource Manager (ARM). The GPA then endorses requests by adding a signature header. So, you can enable the MSP feature on existing workloads without breaking changes.
+The GPA uses [eBPF](https://ebpf.io/what-is-ebpf/) to intercept HTTP requests to the metadata service. By using eBPF, the GPA can verify the identity of the in-guest software that made the request. The GPA uses eBPF to intercept requests without requiring an extra kernel module. The GPA uses this information to compare the identity of the client against an allow list defined as part of the VM model in Azure Resource Manager (ARM). The GPA then endorses requests by adding a signature header. Start in `Audit` mode and validate workload compatibility before you move to `Enforce` mode.
 
 By default, the existing authorization levels are enforced:
 
@@ -66,10 +87,9 @@ By default, the existing authorization levels are enforced:
 
 This restriction is currently accomplished with firewall rules in the guest. This is still a default-open mechanism. If that rule can be disabled or bypassed for any reason, the metadata service still accepts the request. The authorization mechanism enabled here is default-closed. Bypassing interception maliciously or by error doesn't grant access to the metadata service.
 
-You can set up an advanced authorization configuration (that is, authorize specific in-guest processes and users to access only specific endpoints) by defining a custom allowlist with role-based access control (RBAC) semantics.
+You can set up an advanced authorization configuration (that is, authorize specific in-guest processes and users to access only specific endpoints) by defining a custom allow list with role-based access control (RBAC) semantics.
 
-> [!WARNING]
-> Please note that on Windows, the users can enable GuestProxyAgent (GPA) from an ARM template. However, in Linux it's a two-step process. The VM/VMSS is provisioned first and only then can the GPA be configured. 
+Windows images can enable the GPA during provisioning through an ARM template. For Linux deployment options, including images that don't contain the GPA, see [Deploy a VM or virtual machine scale set with MSP](./greenfield.md).
 
 ## Related content
 
