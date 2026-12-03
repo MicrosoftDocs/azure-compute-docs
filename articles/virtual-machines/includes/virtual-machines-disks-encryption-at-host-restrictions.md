@@ -1,11 +1,11 @@
 ---
  title: include file
  description: include file
- author: roygara
+ author: kaza-sriram
  ms.service: azure-disk-storage
  ms.topic: include
  ms.date: 06/05/2025
- ms.author: rogarana
+ ms.author: prkazasr
 ms.custom:
   - include file
   - ignite-2023

@@ -1,11 +1,11 @@
 ---
  title: include file
  description: include file
- author: roygara
+ author: kaza-sriram
  ms.service: azure-disk-storage
  ms.topic: include
  ms.date: 10/17/2023
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: "As a cloud administrator, I want to understand the limitations of Azure Backup and Site Recovery regarding disk security, so that I can plan my backup and disaster recovery strategies effectively."
 ---

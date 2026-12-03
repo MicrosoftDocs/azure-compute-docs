@@ -2,11 +2,11 @@
 metadata:
   title: FAQ Azure VM sizes with no local temporary disk 
   description: This article provides answers to frequently asked questions (FAQ) about Microsoft Azure VM sizes that don’t have local temporary disk. 
-  author: brbell 
+  author: kaza-sriram 
   ms.service: azure-virtual-machines
   ms.topic: faq
   ms.subservice: sizes
-  ms.author: brbell
+  ms.author: prkazasr
   ms.reviewer: mimckitt
   ms.date: 06/15/2020 
 title: Azure VM sizes with no local temporary disk 

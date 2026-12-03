@@ -2,8 +2,8 @@
 ms.topic: include
 ms.custom: devx-track-azurepowershell
 ms.date: 10/24/2022
-author: mikefrobbins
-ms.author: mirobb
+author: kaza-sriram
+ms.author: prkazasr
 ms.manager: jasongroce
 # Customer intent: "As an Azure user, I want to install the Azure PowerShell module and connect to my account, so that I can manage my Azure resources effectively."
 ---

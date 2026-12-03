@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 10/14/2022
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: As a cloud architect, I want to understand the `maxShares` limits for different disk types, so that I can configure shared disks for my failover cluster effectively without exceeding the allowable limits.
 ---

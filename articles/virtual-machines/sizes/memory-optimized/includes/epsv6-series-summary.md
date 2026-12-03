@@ -1,12 +1,12 @@
 ---
 title: Epsv6UC-series summary include file
 description: Include file for Epsv6UC-series summary
-author: tomvcassidy
+author: chiefabel7
 ms.topic: include
 ms.service: azure-virtual-machines
 ms.subservice: sizes
 ms.date: 05/09/2024
-ms.author: tomcassidy
+ms.author: abelw
 ms.reviewer: tomcassidy
 ms.custom: include file, build-2024
 # Customer intent: "As an IT administrator, I want to evaluate the Epsv6-series virtual machines, so that I can determine their suitability for my memory-intensive enterprise workloads and optimize performance for applications like relational databases and data analytics."

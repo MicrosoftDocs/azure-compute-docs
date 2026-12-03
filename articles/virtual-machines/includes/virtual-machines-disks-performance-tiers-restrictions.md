@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 01/16/2025
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: As a cloud administrator, I want to change the performance tier of managed disks for virtual machines, so that I can optimize storage performance based on workload requirements without disrupting running instances.
 ---

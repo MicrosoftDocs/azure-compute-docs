@@ -2,8 +2,8 @@
 metadata:
   title: Frequently asked questions
   description: Answers for frequently asked questions related to the Azure Container Instances service 
-  author: tomvcassidy
-  ms.author: tomcassidy
+  author: divzee
+  ms.author: dmuralidhar
   ms.service: azure-container-instances
   services: container-instances
   ms.topic: faq

@@ -1,12 +1,12 @@
 ---
 title: Dpdsv6-series summary include file
 description: Include file for Dpdsv6-series summary
-author: tomvcassidy
+author: chiefabel7
 ms.topic: include
 ms.service: azure-virtual-machines
 ms.subservice: sizes
 ms.date: 05/09/2024
-ms.author: tomcassidy
+ms.author: abelw
 ms.reviewer: tomcassidy
 ms.custom: include file, build-2024
 # Customer intent: "As a cloud architect, I want to assess the capabilities of Dpdsv6-series virtual machines, so that I can determine their suitability for scaling general-purpose workloads in our enterprise environment."

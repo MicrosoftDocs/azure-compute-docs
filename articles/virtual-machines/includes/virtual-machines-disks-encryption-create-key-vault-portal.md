@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 08/02/2023
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom:
    - include file
    - sfi-image-nochange
