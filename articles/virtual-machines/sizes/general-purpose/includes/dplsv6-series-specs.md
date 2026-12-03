@@ -1,12 +1,12 @@
 ---
 title: Dplsv6-series specs include
 description: Include file containing specifications of Dplsv6-series VM sizes.
-author: tomvcassidy
+author: chiefabel7
 ms.topic: include
 ms.service: azure-virtual-machines
 ms.subservice: sizes
 ms.date: 07/22/2024
-ms.author: tomcassidy
+ms.author: abelw
 ms.reviewer: tomcassidy
 ms.custom: include file, build-2024
 # Customer intent: "As a cloud architect, I want to review the specifications of Dplsv6-series VMs, so that I can determine their suitability for my application's performance and storage requirements."

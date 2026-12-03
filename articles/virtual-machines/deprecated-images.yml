@@ -2,13 +2,13 @@
 metadata:
   title: "Deprecated Azure Marketplace images FAQ"
   description: "Learn how Marketplace image deprecation can affect your deployment."
-  author: iamwilliew
+  author: kaza-sriram
   ms.service: azure-virtual-machines
   ms.topic: faq
   ms.subservice: imaging
   ms.custom: devx-track-azurepowershell, devx-track-azurecli
   ms.date: 06/09/2026
-  ms.author: cynthn
+  ms.author: prkazasr
   ms.reviewer: edewe
   ai-usage: ai-assisted
 title: Deprecated images FAQ

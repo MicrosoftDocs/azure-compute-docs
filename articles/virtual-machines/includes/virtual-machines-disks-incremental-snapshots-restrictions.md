@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 08/19/2026
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: "As a cloud administrator, I want to create and manage incremental snapshots of virtual disks, so that I can efficiently utilize storage and ensure data integrity while complying with the snapshot limitations and performance impacts."
 ---

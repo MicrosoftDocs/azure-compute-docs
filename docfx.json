@@ -206,13 +206,13 @@
         "articles/virtual-machine-scale-sets/**/*.yml": "wwilliams"
       },      
       "ms.author": {
-        "articles/container-instances/**/*.md": "macolso",
+        "articles/container-instances/**/*.md": "dmuralidhar",
         "articles/service-fabric/*.md": "sukanyas",
-		"articles/virtual-machines/*.md": "wwilliams",
+		"articles/virtual-machines/*.md": "prkazasr",
 		"articles/virtual-machines/sizes/**/*.yml": "mattmcinnes",
 		"articles/virtual-machines/sizes/**/*.md": "mattmcinnes",		  
-        "articles/virtual-machines/linux/*.md": "wwilliams",
-        "articles/virtual-machines/windows/*.md": "wwilliams"
+        "articles/virtual-machines/linux/*.md": "prkazasr",
+        "articles/virtual-machines/windows/*.md": "prkazasr"
       },   
       "ms.update-cycle": {
         "articles/container-instances/**/*.md": "365-days",

@@ -1,12 +1,12 @@
 ---
 title: Epdsv6-series specs include
 description: Include file containing specifications of Epdsv6-series VM sizes.
-author: tomvcassidy
+author: chiefabel7
 ms.topic: include
 ms.service: azure-virtual-machines
 ms.subservice: sizes
 ms.date: 07/22/2024
-ms.author: tomcassidy
+ms.author: abelw
 ms.reviewer: tomcassidy
 ms.custom: include file, build-2024
 # Customer intent: As a cloud architect, I want to access the detailed specifications of the Epdsv6-series VM sizes, so that I can determine the appropriate configurations for my application's performance and scalability needs.

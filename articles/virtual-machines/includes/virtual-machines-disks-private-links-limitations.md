@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 11/04/2025
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: "As a cloud engineer, I want to understand the limitations of disk and snapshot import/export operations, so that I can effectively manage disk access and encryption settings within my virtual machine environment."
 ---
