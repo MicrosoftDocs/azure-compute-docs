@@ -1,11 +1,11 @@
 ---
  title: Include file
  description: Include file
- author: roygara
+ author: kaza-sriram
  ms.service: azure-disk-storage
  ms.topic: include
  ms.date: 02/18/2025
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
  ai-usage: ai-assisted
 # Customer intent: As a cloud administrator, I want to understand the limitations and requirements of using customer-managed keys for disk encryption, so that I can ensure compliance and optimize the management of storage solutions in my Azure environment.

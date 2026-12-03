@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 05/28/2025
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file, references_regions
 # Customer intent: As a cloud administrator, I want to expand virtual machine disks efficiently, so that I can manage storage capacity without downtime and ensure optimal performance in my infrastructure.
 ---

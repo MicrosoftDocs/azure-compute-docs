@@ -1,11 +1,11 @@
 ---
  title: include file
  description: include file
- author: roygara
+ author: kaza-sriram
  ms.service: azure-disk-storage
  ms.topic: include
  ms.date: 01/30/2024
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: As a system administrator, I want to restrict uploads and downloads for Azure managed disks using identity verification, so that I can enforce security policies and ensure only authorized users can access sensitive data.
 ---

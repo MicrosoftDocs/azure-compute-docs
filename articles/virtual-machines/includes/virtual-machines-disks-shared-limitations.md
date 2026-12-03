@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: azure-virtual-machines
  ms.topic: include
  ms.date: 04/14/2023
- ms.author: rogarana
+ ms.author: prkazasr
  ms.custom: include file
 # Customer intent: As a cloud architect, I want to understand the limitations of shared disks across different disk types, so that I can effectively design and implement scalable virtual machine solutions in the cloud environment.
 ---

@@ -1,11 +1,11 @@
 ---
   title: Backup and disaster recovery for managed disks on Azure VMs 
   description: This article explains how to plan for backup and disaster recovery of IaaS virtual machines and managed disks in Azure.
-  author: roygara
+  author: kaza-sriram
   ms.service: azure-disk-storage
   ms.topic: concept-article
   ms.date: 08/07/2023
-  ms.author: rogarana
+  ms.author: prkazasr
 # Customer intent: "As a cloud architect, I want to develop a robust backup and disaster recovery strategy for my Azure VMs and their managed disks, so that my organization can ensure data availability and minimize downtime during outages or data loss incidents."
 ---
 

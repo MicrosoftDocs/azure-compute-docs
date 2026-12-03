@@ -1,11 +1,11 @@
 ---
  title: include file
  description: include file
- author: roygara
+ author: kaza-sriram
  ms.service: azure-disk-storage
  ms.topic: include
  ms.date: 01/25/2024
- ms.author: rogarana
+ ms.author: prkazasr
 ms.custom:
   - include file
 # Customer intent: "As a cloud architect, I want to understand the IOPS and throughput limits associated with different disk sizes, so that I can accurately plan storage performance for my applications."

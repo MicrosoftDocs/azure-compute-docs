@@ -2,11 +2,11 @@
  title: include file
  description: include file
  services: virtual-machines
- author: roygara
+ author: kaza-sriram
  ms.service: virtual-machines
  ms.topic: include
  ms.date: 04/17/2025
- ms.author: rogarana
+ ms.author: prkazasr
 ms.custom: include file, devx-track-azurepowershell
 # Customer intent: As a cloud security administrator, I want to configure Azure Key Vault and Disk Encryption Set so that I can securely manage encryption keys for our managed disks across multiple subscriptions in compliance with security policies.
 ---
