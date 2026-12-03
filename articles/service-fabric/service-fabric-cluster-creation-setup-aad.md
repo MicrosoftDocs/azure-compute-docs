@@ -6,17 +6,17 @@ ms.author: bojanmiksin
 author: tomvcassidy
 ms.service: azure-service-fabric
 services: service-fabric
-ms.date: 03/22/2026
+ms.date: 12/01/2026
 ms.custom: sfi-image-nochange
 # Customer intent: "As a system administrator, I want to configure Microsoft Entra ID for client authentication in Service Fabric clusters so that I can secure access to management endpoints and control user roles effectively."
 ---
 
 # Set up Microsoft Entra ID for client authentication
 
+For clusters running on Azure, Microsoft Entra ID is recommended to secure access to management endpoints. This article describes how to set up Microsoft Entra ID to authenticate clients for a Service Fabric cluster.
+
 > [!WARNING]
 > At this time, Microsoft Entra client authentication and the Managed Identity Token Service are mutually incompatible on Linux.
-
-For clusters running on Azure, Microsoft Entra ID is recommended to secure access to management endpoints. This article describes how to set up Microsoft Entra ID to authenticate clients for a Service Fabric cluster.
 
 On Linux, you must complete the following steps before you create the cluster. On Windows, you also have the option to [configure Microsoft Entra authentication for an existing cluster](https://github.com/Azure/Service-Fabric-Troubleshooting-Guides/blob/master/Security/Configure%20Azure%20Active%20Directory%20Authentication%20for%20Existing%20Cluster.md).
 
