@@ -3,8 +3,8 @@ metadata:
   title: Service Fabric managed clusters FAQ
   description: Frequently asked questions about Service Fabric managed clusters, including capabilities, use cases, and common scenarios.
   ms.topic: faq
-  ms.author: tomcassidy
-  author: tomvcassidy
+  ms.author: bojanmiksin
+  author: bojanmiksin
   ms.service: azure-service-fabric
   services: service-fabric
   ms.date: 03/22/2026
