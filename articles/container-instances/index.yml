@@ -8,8 +8,8 @@ metadata:
   description: Azure Container Instances (ACI) allows you to run Docker containers in a managed, serverless cloud environment, without having to set up VMs, clusters, or orchestrators.
   ms.service: azure-container-instances
   ms.topic: landing-page 
-  author: tomvcassidy 
-  ms.author: tomcassidy 
+  author: divzee 
+  ms.author: dmuralidhar 
   ms.date: 11/17/2025
 
 
