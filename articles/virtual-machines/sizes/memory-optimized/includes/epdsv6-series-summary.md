@@ -1,12 +1,12 @@
 ---
 title: Epdsv6UC-series summary include file
 description: Include file for Epdsv6UC-series summary
-author: tomvcassidy
+author: chiefabel7
 ms.topic: include
 ms.service: azure-virtual-machines
 ms.subservice: sizes
 ms.date: 05/09/2024
-ms.author: tomcassidy
+ms.author: abelw
 ms.reviewer: tomcassidy
 ms.custom: include file, build-2024
 # Customer intent: "As a cloud architect, I want to evaluate the Epdsv6-series virtual machines, so that I can determine their suitability for running memory-intensive workloads in my organization."
