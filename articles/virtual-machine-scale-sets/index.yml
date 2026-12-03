@@ -8,8 +8,8 @@ metadata:
   description: Learn how to create, configure, manage, and autoscale Virtual Machine Scale Sets.
   ms.service: azure-virtual-machine-scale-sets
   ms.topic: landing-page
-  author: iamwilliew
-  ms.author: wwilliams
+  author: mimckitt
+  ms.author: mimckitt
   ms.reviewer: mimckitt
   ms.date: 04/18/2025
 
