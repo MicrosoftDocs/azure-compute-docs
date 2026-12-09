@@ -257,7 +257,7 @@ Write-Host "New IoTimeoutValue: $new (should be 240)"
 
 > **Note:** If you're running Windows Server 2022 with [KB5071547](https://support.microsoft.com/kb/5071547) or later, the updated `stornvme.sys` driver includes a 240-second default timeout. However, it's still recommended to verify and explicitly set the value, especially for custom images that might not have the latest cumulative update.
 
-> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure](/articles/virtual-machines/linux/create-upload-generic).
+> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure](/articles/virtual-machines/linux/create-upload-generic.md).
 
 ### Step 5: Validate before production deployment
 
