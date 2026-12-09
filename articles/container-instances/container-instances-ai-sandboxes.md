@@ -56,7 +56,7 @@ AI agents group (Microsoft.ContainerInstance/AIAgentsGroups)
 | AI agents group | The top-level Azure Resource Manager resource (`Microsoft.ContainerInstance/AIAgentsGroups`) and tenant boundary. An AI agents group holds your sandboxes and snapshots, along with the shared identity, virtual network, and Agent Grid settings that apply to the group. When you create an AI agents group, the service provisions a managed resource group and a storage account in your subscription to store snapshots for save and restore. |
 | Sandbox | A Hyper-V isolated micro VM in an AI agents group. Inside a sandbox, an agent can run code and shell commands, install packages, run browsers and temporary services, manage files, and launch containers and pods. |
 | Snapshot | A saved copy of a sandbox that captures its **memory**, **filesystem**, and **runtime state**. You can restore one or many new sandboxes from a snapshot. |
-| Enclave | A second micro VM that a parent sandbox starts from inside the guest. An enclave has no network access and is reachable only from its parent over vsock. |
+| Enclave | A separate micro VM that a parent sandbox starts from inside the guest. A parent can run several enclaves, which share its enclave budget. An enclave has no network access and is reachable only from its parent over vsock. |
 | Sandbox gateway | A gRPC service that connects directly to a running sandbox to execute commands, open shells, manage files, forward ports, and run containers and pods. |
 
 The basic flow has these steps:
@@ -88,7 +88,7 @@ For the full list of operations, see [Serverless sandboxes REST and gateway API 
 |---|---|---|
 | Linux sandboxes | Create an isolated Linux micro VM. Run commands, open shells, and move files in and out. | [Quickstart: Create your first serverless sandbox](container-instances-ai-sandboxes-quickstart.md) |
 | Save and restore | Save the state of a sandbox in a snapshot, and then create one or many sandboxes from it. | [Tutorial: Save and restore a sandbox](container-instances-ai-sandboxes-tutorial-save-restore.md) |
-| Enclave | From a parent sandbox, start enclave micro VMs that have no network access, within a reserved CPU and memory budget. | [Tutorial: Run workloads in an enclave](container-instances-ai-sandboxes-tutorial-enclave.md) |
+| Enclave | From a parent sandbox, start enclave micro VMs that have no network access, within a CPU and memory budget shared by all of the parent's enclaves. | [Tutorial: Run workloads in an enclave](container-instances-ai-sandboxes-tutorial-enclave.md) |
 | Agent identity | Give a sandbox a Microsoft Entra Agent ID, so that code in the sandbox can access Azure resources as that agent. | [Tutorial: Access Azure resources with an agent identity](container-instances-ai-sandboxes-tutorial-agent-identity.md) |
 | Stretchable sandboxes | Set an initial, minimum, and maximum size for CPU and memory, and then resize a running sandbox in place. | [Stretchable sandboxes](#stretchable-sandboxes) |
 | Virtual network integration | Connect an AI agents group to a delegated subnet, so that sandboxes can reach private resources. | [Tutorial: Connect sandboxes to a virtual network](container-instances-ai-sandboxes-tutorial-virtual-network.md) |

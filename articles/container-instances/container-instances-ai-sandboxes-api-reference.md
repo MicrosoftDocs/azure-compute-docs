@@ -139,7 +139,7 @@ The `resize` and `saveSnapshot` actions require a running sandbox and return an 
 | `properties.trustedCaCertificates` | Optional array of root or intermediate CA certificates (`{ "format": "pem", "value": "<base64-pem>" }`) to add to the sandbox trust store. |
 | `properties.diagnostics` | Optional diagnostics settings (`{ "logAnalytics": { "workspaceId": "<guid>", "workspaceKey": "<key>" } }`) to send container `stdout`/`stderr` to a Log Analytics workspace. Create-only; `workspaceKey` is write-only. |
 | `properties.confidentialComputeProperties.ccePolicy` | The Base64-encoded CCE policy of a [confidential sandbox](container-instances-ai-sandboxes.md#confidential-sandboxes). Currently not supported with `peerSandboxProfile`, `attachToAgentFabric`, or virtual network integration (`networkProfile`). |
-| `properties.peerSandboxProfile` | The [enclave](container-instances-ai-sandboxes-tutorial-enclave.md) budget, with `cpu` (1-64) and `memoryInGB` (1-256) as whole numbers. Create-only; cannot be combined with `confidentialComputeProperties` or `resources` `min`/`max` bounds. |
+| `properties.peerSandboxProfile` | The [enclave](container-instances-ai-sandboxes-tutorial-enclave.md) budget: the total CPU (`cpu`, 1-64) and memory (`memoryInGB`, 1-256), as whole numbers, shared by all enclaves the parent sandbox creates. It isn't the size of a single enclave. Create-only; cannot be combined with `confidentialComputeProperties` or `resources` `min`/`max` bounds. |
 | `properties.agentIdentities` | An array with one [agent identity](container-instances-ai-sandboxes-tutorial-agent-identity.md) entry containing both `agentId` and `agentBlueprintId`. |
 | `properties.attachToAgentFabric` | `true` to attach the sandbox to the [Agent Grid](container-instances-ai-sandboxes-tutorial-agent-grid.md) of the AI agents group. Cannot be combined with `confidentialComputeProperties`, and cannot be changed from `true` to `false` after creation. |
 | `properties.harvest` | Optional boolean (`true` or `false`) indicating whether the sandbox runs on harvest capacity. |
@@ -219,7 +219,7 @@ From inside a parent sandbox that has an enclave budget (`properties.peerSandbox
 
 | Method | Type | Request fields | Description |
 |---|---|---|---|
-| `CreatePeer` | Unary | `name`, `image`, `cores`, `memory_in_gb` | Create an enclave micro VM within the parent sandbox's `peerSandboxProfile` budget. |
+| `CreatePeer` | Unary | `name`, `image`, `cores`, `memory_in_gb` | Create an enclave micro VM. A parent can create several enclaves; `cores` and `memory_in_gb` come out of what's left of the parent's `peerSandboxProfile` budget, and `0` (the default) takes all of it. A request that doesn't fit fails with `ResourceExhausted`. |
 | `GetPeer` | Unary | `name` | Get the current state and resource allocation of an enclave. |
 | `ListPeers` | Unary | None | List all enclaves of the parent sandbox and the remaining budget (`cores`, `memory_in_gb`, `used_cores`, `used_memory_in_gb`). |
 | `StartPeer`, `StopPeer` | Unary | `name` | Start a stopped enclave, or stop a running enclave. |
