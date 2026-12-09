@@ -13,18 +13,18 @@ ms.update-cycle: 1095-days
 
 # Tutorial: Run sensitive workloads in a serverless sandbox enclave (preview)
 
-An *enclave* is a second Hyper-V isolated micro VM that a parent [serverless sandbox in Azure Container Instances](container-instances-ai-sandboxes.md) starts and manages from inside the guest. The parent sandbox communicates with the host's `aci.hostbridge.peersandbox.v1.PeerSandboxService` gRPC service over vsock (`AF_VSOCK`, host `CID 2`, port `5090`) by using the `sandboxctl` CLI (or any gRPC client generated from [`peersandbox.proto`](#enclave-protobuf-definition-peersandboxproto)). An enclave has its own kernel, CPU, and memory allocation, has no IP address and no outbound internet access, and is reachable only from its parent sandbox over vsock.
+An *enclave* is a separate Hyper-V isolated micro VM that a parent [serverless sandbox in Azure Container Instances](container-instances-ai-sandboxes.md) starts and manages from inside the guest. The parent sandbox communicates with the host's `aci.hostbridge.peersandbox.v1.PeerSandboxService` gRPC service over vsock (`AF_VSOCK`, host `CID 2`, port `5090`) by using the `sandboxctl` CLI (or any gRPC client generated from [`peersandbox.proto`](#enclave-protobuf-definition-peersandboxproto)). An enclave has its own kernel, CPU, and memory allocation, has no IP address and no outbound internet access, and is reachable only from its parent sandbox over vsock. A parent sandbox can run several enclaves at the same time, and they share the parent's enclave budget.
 
 Use an enclave to isolate the most sensitive part of an agent's work, such as code that handles secrets or evaluates untrusted inputs, from the rest of the agent.
 
-In this tutorial, you create a parent sandbox with a reserved CPU and memory budget for enclaves (`properties.peerSandboxProfile`), set up the `sandboxctl` CLI inside the parent sandbox, start a networkless enclave micro VM, verify that the enclave runs in a separate micro VM with no network access, forward a port over vsock to a service in the enclave, and verify that enclaves exceeding the remaining budget are rejected.
+In this tutorial, you create a parent sandbox with a reserved CPU and memory budget for enclaves (`properties.peerSandboxProfile`), set up the `sandboxctl` CLI inside the parent sandbox, start two networkless enclave micro VMs that share the budget, verify that an enclave runs in a separate micro VM with no network access, forward a port over vsock to a service in an enclave, and verify that an enclave that doesn't fit in the remaining budget is rejected.
 
 In this tutorial, you learn how to:
 
 > [!div class="checklist"]
 > * Create a parent sandbox with an enclave budget (`peerSandboxProfile`)
 > * Build or install `sandboxctl` from [`peersandbox.proto`](#enclave-protobuf-definition-peersandboxproto) in the parent sandbox
-> * Start an enclave micro VM from inside the parent and check the remaining budget
+> * Start two enclave micro VMs from inside the parent and check the shared budget
 > * Verify that the enclave runs in a separate micro VM and has no internet access
 > * Forward a port from the parent sandbox to a vsock service in the enclave
 > * Verify that an enclave request exceeding the remaining budget is rejected
@@ -37,7 +37,9 @@ In this tutorial, you learn how to:
 
 ## Create a parent sandbox with an enclave budget
 
-To allow a sandbox to start enclaves, set `properties.peerSandboxProfile` when you create the parent sandbox. You must provide both `cpu` (1–64 whole cores) and `memoryInGB` (1–256 whole GB). These values reserve the total CPU and memory budget shared across all enclaves of that parent sandbox.
+To allow a sandbox to start enclaves, set `properties.peerSandboxProfile` when you create the parent sandbox. You must provide both `cpu` (1–64 whole cores) and `memoryInGB` (1–256 whole GB). These values reserve the total CPU and memory budget shared across all enclaves of that parent sandbox. They aren't the size of a single enclave.
+
+A parent sandbox can run as many enclaves as fit in its budget. Each enclave takes the CPU and memory it requests (`sandboxctl peer create --cpu` and `--memory-gb`, or `cores` and `memory_in_gb` in `CreatePeer`) from what's left of the budget. If you don't specify them, the enclave takes all of the remaining budget, so you can't create another enclave until you delete one. Deleting an enclave returns its CPU and memory to the budget.
 
 The enclave budget is immutable after creation. You can't combine `peerSandboxProfile` with `confidentialComputeProperties` or with `min` and `max` resource bounds, and you can't save a snapshot of a sandbox that has an enclave budget.
 
@@ -107,9 +109,9 @@ To use `sandboxctl` in `parent1`, you can either include `/usr/local/bin/sandbox
     chmod +x /usr/local/bin/sandboxctl'
     ```
 
-## Start an enclave from inside the parent and check the budget
+## Start enclaves from inside the parent and check the budget
 
-1. Start an enclave named `p1` from inside `parent1` (`ExecSandbox`) with 1 CPU core and 2 GB of memory (`--cpu 0` and `--memory-gb 0`, the defaults, allocate all remaining budget). `sandboxctl peer create` waits until the enclave reaches the `running` state. Use the sample C# CLI:
+1. Start an enclave named `p1` from inside `parent1` (`ExecSandbox`) with 1 CPU core and 2 GB of memory. Set `--cpu` and `--memory-gb` explicitly: the defaults (`0`) give the enclave all of the remaining budget. `sandboxctl peer create` waits until the enclave reaches the `running` state. Use the sample C# CLI:
 
     ```bash
     dotnet run -- -cs "<parent1-connection-string>" exec /usr/local/bin/sandboxctl peer create p1 --image mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm --cpu 1 --memory-gb 2 --timeout 300
@@ -124,7 +126,22 @@ To use `sandboxctl` in `parent1`, you can either include `/usr/local/bin/sandbox
     VM id:       <vm-guid>
     ```
 
-1. List the enclaves and the remaining enclave budget in `parent1`:
+1. Start a second enclave named `p2` without `--cpu` and `--memory-gb`. It takes all of the remaining budget, which is 1 CPU core and 2 GB of memory:
+
+    ```bash
+    dotnet run -- -cs "<parent1-connection-string>" exec /usr/local/bin/sandboxctl peer create p2 --image mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm --timeout 300
+    ```
+
+    ```output
+    Name:        p2
+    State:       running
+    Image:       mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm
+    Cores:       1
+    Memory (GB): 2
+    VM id:       <vm-guid>
+    ```
+
+1. List the enclaves and the enclave budget in `parent1`. Both enclaves are running, and together they use the whole budget:
 
     ```bash
     dotnet run -- -cs "<parent1-connection-string>" exec /usr/local/bin/sandboxctl peer list
@@ -133,7 +150,8 @@ To use `sandboxctl` in `parent1`, you can either include `/usr/local/bin/sandbox
     ```output
     NAME  STATE    IMAGE                                                            CORES  MEMORY(GB)  DISK(GB)  VM ID
     p1    running  mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm  1      2           10        <vm-guid>
-    Budget: cores 1/2, memory 2/4 GB
+    p2    running  mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm  1      2           10        <vm-guid>
+    Budget: cores 2/2, memory 4/4 GB
     ```
 
 ## Verify micro VM isolation and no network access
@@ -215,17 +233,19 @@ Because an enclave has no network interface, the parent sandbox and the enclave 
 
 ## Verify enclave budget enforcement
 
-`parent1` has one CPU core and 2 GB of memory remaining in its enclave budget (`Budget: cores 1/2, memory 2/4 GB`). Try to create a second enclave (`p2`) that requests two CPU cores and 4 GB of memory:
+`parent1` has no CPU or memory left in its enclave budget (`Budget: cores 2/2, memory 4/4 GB`). Try to create a third enclave (`p3`) with 1 CPU core and 1 GB of memory:
 
 ```bash
-dotnet run -- -cs "<parent1-connection-string>" exec /usr/local/bin/sandboxctl peer create p2 --image mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm --cpu 2 --memory-gb 4 --timeout 60
+dotnet run -- -cs "<parent1-connection-string>" exec /usr/local/bin/sandboxctl peer create p3 --image mcr.microsoft.com/mirror/docker/library/python:3.9-slim-bookworm --cpu 1 --memory-gb 1 --timeout 60
 ```
 
-The host rejects the request because it exceeds the remaining enclave budget.
+The host rejects the request because it doesn't fit in the remaining enclave budget. `p1` and `p2` keep running.
 
 ```output
-error: ResourceExhausted: peer budget exceeded
+error: ResourceExhausted: Peer budget exceeded: remaining 0 cores / 0 GB.
 ```
+
+To make room, delete an enclave (`sandboxctl peer delete p2`). Its CPU and memory return to the budget, and you can then create another enclave.
 
 ## Clean up resources
 
