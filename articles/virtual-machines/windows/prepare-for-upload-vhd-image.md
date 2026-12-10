@@ -20,7 +20,7 @@ Before you upload a Windows virtual machine (VM) from on-premises to Azure, you 
 virtual hard disk (VHD or VHDX). Azure supports both generation 1 and generation 2 VMs that are in
 VHD file format and have a fixed-size disk. The maximum size for the OS VHD on a generation 1 VM is 2 TB. You can validate your VHD or VHDX file by referring to [this documentation](/powershell/module/hyper-v/test-vhd?view=windowsserver2022-ps&preserve-view=true). 
 
-Prepare the VHD for the target Azure VM's disk controller type (SCSI or NVMe) – see [Determine and prepare the disk controller type](#determine-and-prepare-the-disk-controller-type). Know the target Azure VM size and its disk controller type before you start preparation. See [Azure VM sizes documentation](/azure/virtual-machines/sizes/overview.md) for controller type details.
+Prepare the VHD for the target Azure VM's disk controller type (SCSI or NVMe) – see [Determine and prepare the disk controller type](#determine-and-prepare-the-disk-controller-type). Know the target Azure VM size and its disk controller type before you start preparation. See [Azure VM sizes documentation](/azure/virtual-machines/sizes/overview) for controller type details.
 
 You can convert a VHDX file to VHD, convert a dynamically
 expanding disk to a fixed-size disk, but you can't change a VM's generation. For more information,
@@ -257,7 +257,7 @@ Write-Host "New IoTimeoutValue: $new (should be 240)"
 
 > **Note:** If you're running Windows Server 2022 with [KB5071547](https://support.microsoft.com/kb/5071547) or later, the updated `stornvme.sys` driver includes a 240-second default timeout. However, it's still recommended to verify and explicitly set the value, especially for custom images that might not have the latest cumulative update.
 
-> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure](/articles/virtual-machines/linux/create-upload-generic.md).
+> For the Linux equivalent (`nvme_core.io_timeout`), see the companion article: [Prepare a Linux VHD for Azure](/azure/virtual-machines/linux/create-upload-generic).
 
 ### Step 5: Validate before production deployment
 
@@ -267,7 +267,7 @@ After uploading the VHD and creating a managed disk, test NVMe readiness before 
 1. Verify the VM boots successfully and all disks are visible.
 1. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
 1. If the test VM fails to boot, review Step 3 and recapture the VHD.
-1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](/azure/virtual-machines/linux/create-upload-generic.md).
+1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](/azure/virtual-machines/linux/create-upload-generic).
 
 ## Check the Windows services
 
