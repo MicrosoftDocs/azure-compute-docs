@@ -799,6 +799,6 @@ configured them.
 
 - [Upload a Windows VM image to Azure for Resource Manager deployments](upload-generalized-managed.md)
 - [Troubleshoot Azure Windows VM activation problems](/troubleshoot/azure/virtual-machines/troubleshoot-activation-problems)
-- [NVMe overview for Azure VMs](/azure/virtual-machines/nvme-overview.md)
+- [NVMe overview for Azure VMs](/azure/virtual-machines/nvme-overview)
 - [Troubleshoot VM boot failure after disk controller change](/troubleshoot/azure/virtual-machines/windows/troubleshoot-nvme-boot-failure)
 - [Azure Site Recovery supported configurations](/azure/site-recovery/azure-to-azure-support-matrix)
