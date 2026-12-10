@@ -20,7 +20,7 @@ Before you upload a Windows virtual machine (VM) from on-premises to Azure, you 
 virtual hard disk (VHD or VHDX). Azure supports both generation 1 and generation 2 VMs that are in
 VHD file format and have a fixed-size disk. The maximum size for the OS VHD on a generation 1 VM is 2 TB. You can validate your VHD or VHDX file by referring to [this documentation](/powershell/module/hyper-v/test-vhd?view=windowsserver2022-ps&preserve-view=true). 
 
-Prepare the VHD for the target Azure VM's disk controller type (SCSI or NVMe) – see [Determine and prepare the disk controller type](#determine-and-prepare-the-disk-controller-type). Know the target Azure VM size and its disk controller type before you start preparation. See [Azure VM sizes documentation](/articles/virtual-machines/sizes/overview.md) for controller type details.
+Prepare the VHD for the target Azure VM's disk controller type (SCSI or NVMe) – see [Determine and prepare the disk controller type](#determine-and-prepare-the-disk-controller-type). Know the target Azure VM size and its disk controller type before you start preparation. See [Azure VM sizes documentation](/azure/virtual-machines/sizes/overview.md) for controller type details.
 
 You can convert a VHDX file to VHD, convert a dynamically
 expanding disk to a fixed-size disk, but you can't change a VM's generation. For more information,
@@ -267,7 +267,7 @@ After uploading the VHD and creating a managed disk, test NVMe readiness before 
 1. Verify the VM boots successfully and all disks are visible.
 1. Run `Get-Disk` to confirm disks appear with `BusType` = `NVMe`.
 1. If the test VM fails to boot, review Step 3 and recapture the VHD.
-1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](/articles/virtual-machines/linux/create-upload-generic.md).
+1. For Linux VMs, see the companion article: [Prepare a Linux VHD for Azure — NVMe Preparation](/azure/virtual-machines/linux/create-upload-generic.md).
 
 ## Check the Windows services
 
@@ -799,6 +799,6 @@ configured them.
 
 - [Upload a Windows VM image to Azure for Resource Manager deployments](upload-generalized-managed.md)
 - [Troubleshoot Azure Windows VM activation problems](/troubleshoot/azure/virtual-machines/troubleshoot-activation-problems)
-- [NVMe overview for Azure VMs](/articles/virtual-machines/nvme-overview.md)
+- [NVMe overview for Azure VMs](/azure/virtual-machines/nvme-overview.md)
 - [Troubleshoot VM boot failure after disk controller change](/troubleshoot/azure/virtual-machines/windows/troubleshoot-nvme-boot-failure)
 - [Azure Site Recovery supported configurations](/azure/site-recovery/azure-to-azure-support-matrix)
