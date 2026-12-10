@@ -214,18 +214,18 @@ if ($start -eq 0) {
 }
 ```
 
-**3c. If `stornvme.sys` is missing (Windows Server 2012 R2 or earlier):**
+**3c. If `stornvme.sys` is missing:**
 
 > [!WARNING]
-> Windows Server 2012 R2 and earlier versions don't include NVMe drivers. These operating systems can't boot on NVMe-only VM sizes. Deploy these VMs only on SCSI-based sizes or dual-mode sizes with SCSI support.
+> Windows Server 2012 and earlier versions don't include NVMe drivers by default.
 
 | OS Version | NVMe Driver (`stornvme.sys`) | Action Required |
 |-----------|------------------------------|-----------------|
 | Windows Server 2025 | ✅ Included | None - ready for NVMe. Install latest cumulative update for optimal NVMe timeout defaults. |
 | Windows Server 2022 | ✅ Included | Install [KB5071547](https://support.microsoft.com/kb/5071547) (December 2024 cumulative update) or later - includes NVMe I/O timeout fix (240s default). Verify with steps 3a/3b. |
 | Windows Server 2019 | ✅ Included | Install [KB5048661](https://support.microsoft.com/kb/5048661) (December 2024 cumulative update) or later - includes NVMe driver improvements. Verify with steps 3a/3b. |
-| Windows Server 2016 | ✅ Available via Windows Update | Install [KB5048671](https://support.microsoft.com/kb/5048671) (December 2024 cumulative update) or later. Then verify with steps 3a/3b. |
-| Windows Server 2012 R2 | ❌ Not available | **Can't use NVMe.** Deploy to SCSI-only sizes. |
+| Windows Server 2016 | ✅ Included | Install [KB5048671](https://support.microsoft.com/kb/5048671) (December 2024 cumulative update) or later. Then verify with steps 3a and 3b. |
+| Windows Server 2012 R2 | ✅ Included | Install latest Windows updates. Verify with steps 3a and 3b. |
 | Windows 11 (23H2+) | ✅ Included | None - ready for NVMe. Install latest cumulative update for optimal timeout defaults. |
 | Windows 10 (21H2+) | ✅ Included | Install latest cumulative update. Verify with steps 3a/3b. |
 
@@ -553,7 +553,7 @@ Make sure the VM is healthy, secure, and RDP accessible:
 > [!NOTE]
 > To avoid an accidental reboot during the VM provisioning, we recommend completing all Windows update installations and to make sure there’s no pending restart. One way to do this is to install all Windows updates and to reboot the VM before performing the migration to Azure. </br><br>
 >If you also need to do a generalization of the OS (sysprep), you must update Windows and restart the VM before running the Sysprep command.
-> Ensure Windows Update includes the latest storage drivers, including stornvme.sys for NVMe support. (Not applicable to Windows Server 2012 R2 or earlier)
+> Ensure Windows Update includes the latest storage drivers, including stornvme.sys for NVMe support.
 
 Ideally, you should keep the machine updated to the *patch level*, if this isn't possible, make sure
 the following updates are installed. To get the latest updates, see the Windows update history
