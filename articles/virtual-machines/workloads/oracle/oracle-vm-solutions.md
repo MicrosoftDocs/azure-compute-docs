@@ -216,7 +216,7 @@ x64             weblogic-141100-jdk8-rhel76   Oracle       owls-141100-jdk8-rhel
 x64             weblogic-141100-jdk8-rhel76   Oracle       owls-141100-jdk8-rhel76   Oracle:weblogic-141100-jdk8-rhel76:owls-141100-jdk8-rhel76:1.1.3    1.1.3
 ```
 
-These images are bring-your-own-license. You're charged only for compute, storage, and networking costs incurred by running a VM.  You must have the proper licensed to use Oracle software and have a current support agreement in place with Oracle. Oracle guarantees license mobility from on-premises to Azure. For more information about license mobility, see [Oracle and Microsoft Strategic Partnership FAQ](https://www.oracle.com/technetwork/topics/cloud/faq-1963009.html).
+These images are bring-your-own-license. You're charged only for compute, storage, and networking costs incurred by running a VM.  You must have the proper licensed to use Oracle software and have a current support agreement in place with Oracle. Oracle guarantees license mobility from on-premises to Azure. For more information about license mobility, see [Oracle and Microsoft Strategic Partnership FAQ](https://www.oracle.com/cloud/azure/interconnect/faq/).
 
 You can also choose to base your solutions on a custom image that you create from scratch in Azure or upload a custom image from your on-premises environment.
 
@@ -251,7 +251,7 @@ Microsoft Azure is an authorized cloud environment for running Oracle Database. 
 
 Oracle databases generally require higher memory and I/O. For this reason, we recommend [Memory Optimized VMs](../../sizes-memory.md) for these workloads. To optimize your workloads further, we recommend [Constrained Core vCPUs](../../constrained-vcpu.md) for Oracle Database workloads that require high memory, storage, and I/O bandwidth, but not a high core count.
 
-When you migrate Oracle software and workloads from on-premises to Microsoft Azure, Oracle provides license mobility as stated in [Oracle and Microsoft Strategic Partnership FAQ](https://www.oracle.com/cloud/technologies/oracle-azure-faq.html).
+When you migrate Oracle software and workloads from on-premises to Microsoft Azure, Oracle provides license mobility as stated in [Oracle and Microsoft Strategic Partnership FAQ](https://www.oracle.com/cloud/azure/interconnect/faq/).
 
 ## High availability and disaster recovery considerations
 

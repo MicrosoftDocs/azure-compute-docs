@@ -33,7 +33,7 @@ This article walks you through how to deploy an NGINX web server, Azure MySQL Fl
 > * Install and Secure NGINX, Azure Flexible MySQL Server, and PHP
 > * Verify installation and configuration
 > * Install WordPress
-This setup is for quick tests or proof of concept. For more on the LEMP stack, including recommendations for a production environment, see the [Ubuntu documentation](https://help.ubuntu.com/community/ApacheMySQLPHP).
+This setup is for quick tests or proof of concept. For more on the LEMP stack, including recommendations for a production environment, see the [Ubuntu documentation](https://github.com/ubuntu/wiki-archives/blob/cf4f80944139970d233c56418b4dda3c0ff4b2a3/UbuntuCommunityHelpWiki/A/ApacheMySQLPHP.wiki#L4).
 
 This tutorial uses the CLI within the [Azure Cloud Shell](/azure/cloud-shell/overview), which is constantly updated to the latest version. To open the Cloud Shell, select **Try it** from the top of any code block.
 
