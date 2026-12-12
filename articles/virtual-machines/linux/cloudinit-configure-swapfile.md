@@ -19,7 +19,7 @@ This article shows you how to use [cloud-init](https://cloudinit.readthedocs.io)
 
 ## Create swap partition for Ubuntu based images
 
-By default on Azure, Ubuntu gallery images don't create swap partitions. To enable swap partition configuration during VM provisioning time using cloud-init - please see the [AzureSwapPartitions document](https://wiki.ubuntu.com/AzureSwapPartitions) on the Ubuntu wiki.
+By default on Azure, Ubuntu gallery images don't create swap partitions. To enable swap partition configuration during VM provisioning time using cloud-init - please see the [AzureSwapPartitions document](https://github.com/ubuntu/wiki-archives/blob/cf4f80944139970d233c56418b4dda3c0ff4b2a3/UbuntuWiki/A/AzureSwapPartitions.wiki#L4) on the Ubuntu wiki.
 
 ## Create swap partition for RHEL based images
 

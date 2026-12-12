@@ -405,5 +405,5 @@ Ubuntu Cloud Images use [cloud-init](https://launchpad.net/ubuntu/+source/cloud-
 
 To configure the resource disk mount point and swap space on Ubuntu Cloud Images during provisioning, see the following resources:
 
-- [Ubuntu wiki: AzureSwapPartitions](https://go.microsoft.com/fwlink/?LinkID=532955&clcid=0x409)
+- [Ubuntu wiki: AzureSwapPartitions](https://github.com/ubuntu/wiki-archives/blob/cf4f80944139970d233c56418b4dda3c0ff4b2a3/UbuntuWiki/A/AzureSwapPartitions.wiki#L4)
 - [Deploy applications to a Windows virtual machine in Azure with the Custom Script extension](../windows/tutorial-automate-vm-deployment.md)
